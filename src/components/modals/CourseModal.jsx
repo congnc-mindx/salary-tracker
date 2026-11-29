@@ -1,3 +1,4 @@
+import CampusSelect from "../common/CampusSelect";
 import { useSubjectCatalog } from "../../pages/ReviewsPage/SubjectCatalogContext";
 import { subjectLabel } from "../../pages/ReviewsPage/subjectCatalog";
 import {
@@ -5,7 +6,6 @@ import {
 } from "../../pages/ReviewsPage/reviewsModel";
 import { useState } from "react";
 import { Save } from "lucide-react";
-import SelectField from "../common/SelectField";
 import ModalShell from "../common/ModalShell";
 import DatePicker from "../common/DatePicker";
 import Field from "../common/Field";
@@ -168,14 +168,14 @@ export default function CourseModal({
       onClose={onClose}
     >
       <div className="space-y-4">
-        {code.trim() && campus.trim() && (
+        {(
           <div className="rounded-2xl border border-brand-100 bg-brand-50 px-4 py-3 dark:border-brand-900 dark:bg-brand-950">
             <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
               Tiêu đề lớp
             </p>
 
             <p className="mt-1 break-words text-lg font-black text-brand-700 dark:text-brand-300">
-              {getCourseTitle({ code, campus })}
+              {code.trim() && campus.trim() ? getCourseTitle({ code, campus }) : "Mã cơ sở · Mã lớp"}
             </p>
           </div>
         )}
@@ -190,16 +190,7 @@ export default function CourseModal({
 
           <label className="block">
             <div className="min-w-0">
-              <SelectField
-                label="Cơ sở"
-                value={campus}
-                onChange={setCampus}
-                placeholder="Chọn cơ sở"
-                options={availableCampuses.map((name) => ({
-                  value: name,
-                  label: name,
-                }))}
-              />
+              <CampusSelect campuses={availableCampuses} date={startDate} value={campus} onChange={setCampus}/>
 
               {availableCampuses.length === 0 && (
                 <p className="mt-2 text-xs text-amber-700 dark:text-amber-300">

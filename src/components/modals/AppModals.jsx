@@ -1,3 +1,6 @@
+import {useMemo} from "react";
+import {CampusUsageContext} from "../common/CampusSelect";
+import {generateAllSchedules} from "../../services/income";
 import CourseModal from "./CourseModal";
 import HolidayModal from "./HolidayModal";
 import ExtraWorkModal from "./ExtraWorkModal";
@@ -7,7 +10,7 @@ import MakeupModal from "./MakeupModal";
 import TeachingTypeModal from "./TeachingTypeModal";
 import SingleTeachingModal from "./SingleTeachingModal";
 
-export default function AppModals({
+function AppModalsContent({
   modal,
   onClose,
   courses,
@@ -136,4 +139,15 @@ export default function AppModals({
     default:
       return null;
   }
+}
+
+export default function AppModals(props) {
+ const events=useMemo(()=>{
+  if(!props.modal)return [];
+  const courses=props.courses||[];
+  const byId=new Map(courses.map(c=>[c.id,c.campus]));
+  const {sessions}=generateAllSchedules(courses,props.holidays||[],props.overrides||[],props.settings);
+  return [...sessions.map(s=>({...s,campus:byId.get(s.courseId)})),...(props.extras||[])];
+ },[props.modal,props.courses,props.holidays,props.overrides,props.settings,props.extras]);
+ return <CampusUsageContext.Provider value={events}><AppModalsContent {...props}/></CampusUsageContext.Provider>;
 }

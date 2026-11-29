@@ -1,3 +1,4 @@
+import CampusSelect from "../common/CampusSelect";
 import { useRef, useState } from "react";
 import { Save } from "lucide-react";
 
@@ -50,7 +51,7 @@ export default function SingleTeachingModal({
   const [studentCount, setStudentCount] = useState(
     String(extra?.studentCount ?? 1),
   );
-  const [trialMode, setTrialMode] = useState(extra?.trialMode ?? "ONL");
+  const [trialMode, setTrialMode] = useState(extra?.trialMode ?? "OFF");
 
   const [note, setNote] = useState(extra?.note ?? "");
   const [error, setError] = useState("");
@@ -89,7 +90,7 @@ export default function SingleTeachingModal({
 
   const validation = validateTeachingExtra(values);
 
-  const estimate = validation ? null : getExtraAmount(values, settings);
+  const estimate = !trial || (Number(hours)>0 && Number(studentCount)>=1) ? getExtraAmount({...values, datetime:`${date}T${startTime || "00:00"}`, status:"planned"}, settings) : null;
 
   async function submit(event) {
     event.preventDefault();
@@ -144,18 +145,7 @@ export default function SingleTeachingModal({
               <DatePicker label="Ngày dạy" value={date} onChange={setDate} />
             </div>
 
-            {!online && (
-              <SelectField
-                label="Cơ sở"
-                value={campus}
-                onChange={setCampus}
-                placeholder="Chọn cơ sở"
-                options={availableCampuses.map((name) => ({
-                  value: name,
-                  label: name,
-                }))}
-              />
-            )}
+
           </>
         ) : (
           <>
@@ -167,28 +157,17 @@ export default function SingleTeachingModal({
                 placeholder="VD: SA55"
               />
 
-              <SelectField
-                label="Cơ sở"
-                value={campus}
-                onChange={setCampus}
-                placeholder="Chọn cơ sở"
-                options={availableCampuses.map((name) => ({
-                  value: name,
-                  label: name,
-                }))}
-              />
+              <CampusSelect campuses={availableCampuses} date={date} value={campus} onChange={setCampus}/>
             </div>
 
             <DatePicker label="Ngày dạy" value={date} onChange={setDate} />
           </>
         )}
 
-        <TimeSelect
-          label="Giờ bắt đầu"
-          value={startTime}
-          onChange={setStartTime}
-          options={options}
-        />
+        <div className={trial ? "grid grid-cols-2 gap-4" : ""}>
+        <TimeSelect label="Giờ bắt đầu" value={startTime} onChange={setStartTime} options={options}/>
+        {trial && <CampusSelect campuses={availableCampuses} date={date} value={campus} onChange={setCampus} disabled={online}/>}
+        </div>
 
         {trial ? (
           <div className="grid grid-cols-2 gap-3">
@@ -212,11 +191,7 @@ export default function SingleTeachingModal({
               placeholder="VD: 1"
             />
           </div>
-        ) : (
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            Thời lượng: 2 giờ / buổi.
-          </p>
-        )}
+        ) : null}
 
         <Field
           label="Ghi chú"

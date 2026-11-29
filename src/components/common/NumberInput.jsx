@@ -1,0 +1,7 @@
+import {Minus, Plus} from 'lucide-react';
+export default function NumberInput({label,value,onChange,min,max,step=1,...props}) {
+ const current=Number(value), increment=Number(step)||1;
+ function move(direction){const base=value===''?Number(min??0):current;onChange(String(Math.min(Number(max??Infinity),Math.max(Number(min??-Infinity),Number((base+direction*increment).toFixed(8))))));}
+ const style='m-1 flex w-9 shrink-0 items-center justify-center rounded-xl text-brand-600 transition-colors hover:bg-brand-100 focus-visible:outline-2 focus-visible:outline-brand-500 disabled:opacity-30 dark:text-brand-300 dark:hover:bg-slate-700';
+ return <div className="flex min-h-12 overflow-hidden rounded-2xl border border-slate-200 bg-white focus-within:border-brand-500 dark:border-slate-700 dark:bg-slate-800"><button type="button" aria-label={`Giảm ${label.toLowerCase()}`} disabled={props.disabled||(value!==''&&current<=Number(min??-Infinity))} className={style} onClick={()=>move(-1)}><Minus size={17}/></button><input {...props} aria-label={label} type="number" min={min} max={max} step={step} value={value??''} onChange={e=>onChange(e.target.value)} className="number-input min-w-0 w-full bg-transparent py-3 text-center font-bold outline-none dark:text-slate-100"/><button type="button" aria-label={`Tăng ${label.toLowerCase()}`} disabled={props.disabled||(value!==''&&current>=Number(max??Infinity))} className={style} onClick={()=>move(1)}><Plus size={17}/></button></div>;
+}

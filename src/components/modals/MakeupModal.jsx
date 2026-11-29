@@ -1,9 +1,9 @@
+import CampusSelect from "../common/CampusSelect";
 import { useRef, useState } from "react";
 import { Save } from "lucide-react";
 
 import ModalShell from "../common/ModalShell";
 import Field from "../common/Field";
-import SelectField from "../common/SelectField";
 import DatePicker from "../common/DatePicker";
 import TimeSelect from "../common/TimeSelect";
 
@@ -191,22 +191,7 @@ export default function MakeupModal({
             required
           />
 
-          <SelectField
-            label="Cơ sở"
-            value={campus}
-            onChange={change(setCampus)}
-            options={[
-              {
-                value: "",
-                label: "Chọn cơ sở",
-                disabled: true,
-              },
-              ...availableCampuses.map((name) => ({
-                value: name,
-                label: name,
-              })),
-            ]}
-          />
+          <DatePicker label="Ngày dạy bù" value={date} onChange={change(setDate)}/>
         </div>
 
         {availableCampuses.length === 0 && (
@@ -215,18 +200,15 @@ export default function MakeupModal({
           </p>
         )}
 
-        <DatePicker
-          label="Ngày dạy bù"
-          value={date}
-          onChange={change(setDate)}
-        />
-
+        <div className="grid grid-cols-2 gap-4">
         <TimeSelect
           label="Giờ bắt đầu"
           value={startTime}
           onChange={change(setStartTime)}
           options={timeOptions}
         />
+        <CampusSelect campuses={availableCampuses} date={date} value={campus} onChange={change(setCampus)}/>
+        </div>
 
         <div className="grid grid-cols-2 gap-3 sm:gap-4">
           <Field

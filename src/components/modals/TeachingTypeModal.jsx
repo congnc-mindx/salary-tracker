@@ -2,10 +2,10 @@ import ModalShell from "../common/ModalShell";
 import { teachingTypes } from "../../utils/extra";
 
 const descriptions = {
-  makeup: "Tính lương theo số giờ dạy bù.",
-  substitute: "Một buổi 2 giờ, lương như lớp thường.",
-  trial: "Online hoặc Offline, tính theo số học sinh.",
-  judge: "Một buổi 2 giờ, tính theo mức lương giám khảo.",
+  makeup: "Lương theo giờ dạy bù.",
+  substitute: "Lương như lớp thường.",
+  trial: "Lương theo hình thức và học sinh.",
+  judge: "Lương theo mức giám khảo.",
 };
 
 export default function TeachingTypeModal({ onClose, onChoose }) {
@@ -23,7 +23,7 @@ export default function TeachingTypeModal({ onClose, onChoose }) {
               {item.label}
             </p>
 
-            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-2 min-h-10 text-sm text-slate-500 dark:text-slate-400">
               {descriptions[item.value]}
             </p>
           </button>

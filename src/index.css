@@ -132,3 +132,6 @@ select:focus-visible { outline: 2px solid var(--color-brand-500); outline-offset
 @keyframes feedback-enter { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 .feedback-toast { animation: feedback-enter 220ms ease-out; transition: opacity 180ms, transform 180ms; }
 @media (prefers-reduced-motion: reduce) { .feedback-toast { animation: none; transition: none; } }
+
+.number-input { appearance: textfield; -moz-appearance: textfield; }
+.number-input::-webkit-inner-spin-button, .number-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }

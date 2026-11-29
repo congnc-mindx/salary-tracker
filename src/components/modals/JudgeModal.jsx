@@ -1,9 +1,9 @@
+import CampusSelect from "../common/CampusSelect";
 import { useRef, useState } from "react";
 import { Save } from "lucide-react";
 
 import ModalShell from "../common/ModalShell";
 import Field from "../common/Field";
-import SelectField from "../common/SelectField";
 import DatePicker from "../common/DatePicker";
 import TimeSelect from "../common/TimeSelect";
 
@@ -12,7 +12,6 @@ import {
   dateFromDateTime,
   timeFromDateTime,
   toISO,
-  addHoursToTime,
 } from "../../utils/date";
 import { mergeCampuses } from "../../utils/campuses";
 import { money } from "../../utils/format";
@@ -82,13 +81,6 @@ export default function JudgeModal({
 
   const pickerMax =
     initialDate && initialDate > maxDate ? initialDate : maxDate;
-
-  const endTime = startTime ? addHoursToTime(startTime, 2) : "";
-
-  const endsNextDay =
-    startTime &&
-    Number(startTime.slice(0, 2)) * 60 + Number(startTime.slice(3, 5)) + 120 >=
-      1440;
 
   // Dùng cùng công thức với trang thống kê.
   const estimatedAmount = getExtraAmount(
@@ -177,22 +169,7 @@ export default function JudgeModal({
             placeholder="VD: GA71"
           />
 
-          <SelectField
-            label="Cơ sở"
-            value={campus}
-            onChange={setCampus}
-            options={[
-              {
-                value: "",
-                label: "Chọn cơ sở",
-                disabled: true,
-              },
-              ...availableCampuses.map((name) => ({
-                value: name,
-                label: name,
-              })),
-            ]}
-          />
+          <CampusSelect campuses={availableCampuses} date={date} value={campus} onChange={setCampus}/>
         </div>
 
         {availableCampuses.length === 0 && (
@@ -216,14 +193,6 @@ export default function JudgeModal({
           options={availableTimes}
           placeholder="Chọn giờ bắt đầu"
         />
-
-        <p className="text-sm font-semibold text-slate-500 dark:text-slate-400">
-          {startTime
-            ? `Ca chấm: ${startTime} – ${endTime}${
-                endsNextDay ? " ngày kế tiếp" : ""
-              } · 2 giờ`
-            : "Mỗi ca giám khảo kéo dài 2 giờ."}
-        </p>
 
         <Field
           label="Ghi chú"
