@@ -1,3 +1,8 @@
+export const REVIEW_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+export function isRecentReviewSession(session, course, now) {
+ const start = sessionStartTime(session, course);
+ return start <= now && start > now - REVIEW_WINDOW_MS;
+}
 export function sessionStartTime(session, course) {
   const time = session.startTime || course.startTime;
   if (!session.date || !time) return Infinity;
@@ -56,7 +61,7 @@ export function buildPendingReviews(courses, sessions, now) {
       const startedAt = sessionStartTime(session, course);
       const endedAt = sessionEndTime(session, course);
       if (
-        startedAt > now ||
+        !isRecentReviewSession(session, course, now) ||
         isReviewCompleted(course.sessionReviews?.[session.sessionNo])
       )
         continue;
@@ -77,5 +82,5 @@ export function buildPendingReviews(courses, sessions, now) {
 }
 
 export function buildCompletedReviews(courses,sessions,now) {
- return courses.flatMap(course=>sessions.filter(s=>s.courseId===course.id && Number(s.sessionNo)<(Number(course.totalSessions)||14) && isReviewCompleted(course.sessionReviews?.[s.sessionNo])).map(session=>({course,session,inProgress:false,completed:true,endedAt:sessionEndTime(session,course)}))).sort((a,b)=>b.endedAt-a.endedAt);
+ return courses.flatMap(course=>sessions.filter(s=>s.courseId===course.id && isRecentReviewSession(s, course, now) && !["cancelled", "leave", "covered"].includes(s.status) && Number(s.sessionNo)<(Number(course.totalSessions)||14) && isReviewCompleted(course.sessionReviews?.[s.sessionNo])).map(session=>({course,session,inProgress:false,completed:true,endedAt:sessionEndTime(session,course)}))).sort((a,b)=>b.endedAt-a.endedAt);
 }

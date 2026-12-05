@@ -63,8 +63,6 @@ export default function FinalReviewEditor({
       );
     }
   }
-  const button =
-    "min-h-11 rounded-xl border border-sky-600/30 bg-sky-50 text-sky-800 hover:bg-sky-100 whitespace-nowrap px-3 py-2 text-sm font-bold disabled:opacity-40 dark:bg-sky-950 dark:text-sky-200 dark:hover:bg-sky-900";
   return (
     <ModalShell
       wide={!isTemplate}
@@ -74,12 +72,11 @@ export default function FinalReviewEditor({
         {!isTemplate && (
           <fieldset
             disabled={busy}
-            className="grid grid-cols-2 gap-2 sm:grid-cols-4"
+            className="grid grid-cols-2 gap-2 sm:grid-cols-3"
             aria-label="Thao tác nhận xét"
           >
-            <button
-              type="button"
-              className={button}
+            <Button
+              variant="reviewLoad"
               disabled={!template}
               onClick={async () => {
                 if (
@@ -94,31 +91,21 @@ export default function FinalReviewEditor({
               }}
             >
               Lấy mẫu
-            </button>
-            <button
-              type="button"
-              className={button}
+            </Button>
+            <Button
+              variant="primary"
               disabled={!value.learning.trim()}
               onClick={() => copy(value.learning.trim())}
             >
               Chép kiến thức
-            </button>
-            <button
-              type="button"
-              className={button}
+            </Button>
+            <Button
+              variant="primary"
               disabled={!value.recommendation.trim()}
               onClick={() => copy(value.recommendation.trim())}
             >
               Chép đề xuất
-            </button>
-            <button
-              type="button"
-              className={button}
-              disabled={!reviewText(value)}
-              onClick={() => copy(reviewText(value))}
-            >
-              Chép cả hai
-            </button>
+            </Button>
           </fieldset>
         )}
         </div>

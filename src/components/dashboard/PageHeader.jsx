@@ -43,7 +43,7 @@ export default function PageHeader({
   onOpenNotification,
   onSignOut,
 }) {
-  const [showNotifications, setShowNotifications] = useState(false);
+  const [showNotifications, setShowNotifications] = useState(() => Array.isArray(notifications) && notifications.length > 0);
   const [showLogout, setShowLogout] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");

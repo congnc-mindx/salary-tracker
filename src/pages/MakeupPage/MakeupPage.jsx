@@ -54,13 +54,11 @@ export default function MakeupPage({
 
     const matchCampus =
       !campus ||
-      (campus === "__online__"
-        ? online
-        : !online && normalizeCampus(item.campus) === normalizeCampus(campus));
+      (!online && normalizeCampus(item.campus) === normalizeCampus(campus));
 
     return (
       words.every((word) => text.includes(word)) &&
-      (!type || item.type === type) &&
+      (!type || item.type === type || (type === "trial-online" && online) || (type === "trial-offline" && item.type === "trial" && !online)) &&
       (!status || item.status === status) &&
       matchCampus
     );
@@ -68,9 +66,8 @@ export default function MakeupPage({
 
   const campusOptions = [
     { value: "", label: "Tất cả cơ sở" },
-    { value: "__online__", label: "Online" },
 
-    ...(campus && campus !== "__online__" && !campuses.includes(campus)
+    ...(campus && !campuses.includes(campus)
       ? [
           {
             value: campus,
@@ -126,6 +123,8 @@ export default function MakeupPage({
               options={[
                 { value: "", label: "Tất cả loại lịch" },
                 ...teachingTypes,
+                { value: "trial-online", label: "Trải nghiệm Online" },
+                { value: "trial-offline", label: "Trải nghiệm Offline" },
               ]}
             />
 

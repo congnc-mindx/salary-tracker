@@ -16,6 +16,7 @@ export default function SessionReviewsPanel({
   onSaveTemplate,
 }) {
   const now = useNow(15_000);
+  const [limit, setLimit] = useState(6);
   const [search, setSearch] = useState("");
   const [showCompleted,setShowCompleted]=useState(false);
   const pending = showCompleted ? buildCompletedReviews(courses,sessions,now) : buildPendingReviews(courses,sessions,now);
@@ -34,14 +35,14 @@ export default function SessionReviewsPanel({
         <input
           aria-label="Tìm lớp cần nhận xét"
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={(e) => {setSearch(e.target.value);setLimit(6);}}
           placeholder="Tìm lớp, buổi hoặc ngày…"
           className="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm sm:w-72 dark:border-slate-700 dark:bg-slate-900"
         />
       </div>
-      <div className="flex gap-2"><Button variant={!showCompleted?"primary":"secondary"} onClick={()=>setShowCompleted(false)}>Chờ nhận xét</Button><Button variant={showCompleted?"primary":"secondary"} onClick={()=>setShowCompleted(true)}>Đã hoàn thành</Button></div>
+      <div className="flex gap-2"><Button variant={!showCompleted?"primary":"secondary"} onClick={()=>{setShowCompleted(false);setLimit(6);}}>Chờ nhận xét</Button><Button variant={showCompleted?"primary":"secondary"} onClick={()=>{setShowCompleted(true);setLimit(6);}}>Đã hoàn thành</Button></div>
       <div className="grid items-start gap-4 md:grid-cols-3">
-        {visible.map((item) => (
+        {visible.slice(0, limit).map((item) => (
           <PendingSessionCard
             key={`${item.course.id}-${item.session.sessionNo}`}
             userId={userId}
@@ -52,6 +53,7 @@ export default function SessionReviewsPanel({
           />
         ))}
       </div>
+      {visible.length > limit && <div className="flex justify-center"><Button onClick={() => setLimit(n => n + 6)}>Xem thêm · {visible.length - limit} buổi</Button></div>}
       {!visible.length && (
         <EmptyState>
           {pending.length

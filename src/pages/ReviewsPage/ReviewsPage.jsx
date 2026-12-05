@@ -1,3 +1,4 @@
+import { isRecentReviewSession } from "./pendingReviewsModel";
 import {notify} from "../../components/common/feedback";
 import Button from "../../components/common/Button";
 import useNow from "../../hooks/useNow";
@@ -33,6 +34,7 @@ export default function ReviewsPage({
     subject: resolveCourseSubject(course, catalog),
   }));
   const [completionBusy, setCompletionBusy] = useState(false);
+  const [finalLimit, setFinalLimit] = useState(6);
   const [showCompletedFinal,setShowCompletedFinal]=useState(false);
   const [completionError, setCompletionError] = useState("");
   async function completeFinal(course, completed) {
@@ -51,9 +53,11 @@ export default function ReviewsPage({
   }
   const [tab, setTab] = useState("sessions");
   const [editor, setEditor] = useState(null);
-  const today = toISO(new Date(useNow()));
+  const now = useNow();
+  const today = toISO(new Date(now));
   const ready = courses.filter((course) =>
-    showCompletedFinal ? course.finalReviewCompleted : isFinalReviewPending(course, sessions, today),
+    isRecentReviewSession(getFinalSession(course, sessions) || {}, course, now) &&
+    (showCompletedFinal ? course.finalReviewCompleted : isFinalReviewPending(course, sessions, today)),
   );
   const button =
     "rounded-xl bg-brand-600 px-4 py-2 text-sm font-bold text-white";
@@ -84,9 +88,9 @@ export default function ReviewsPage({
       </div>
       {tab !== "templates" && <p className="text-sm text-slate-500 dark:text-slate-400">
         {tab === "courses"
-          ? "Hiện lớp đến buổi cuối hoặc đã lưu nháp. Nhấn Hoàn thành sau khi lấy nhận xét để ẩn khỏi danh sách chờ."
+          ? "Hiển thị các buổi cuối khóa trong 7 ngày gần nhất."
           : tab === "sessions"
-            ? "Nhận xét buổi 1–13 mở từ giờ bắt đầu để bạn soạn trước và lưu nháp. Chưa nhấn Hoàn thành thì buổi vẫn ở đây; buổi 14 dùng mục Cuối khóa."
+            ? "Hiển thị buổi 1–13 trong 7 ngày gần nhất, từ giờ bắt đầu. Buổi 14 dùng mục Cuối khóa."
             : ""}
       </p>}
       {tab === "sessions" && (
@@ -106,10 +110,10 @@ export default function ReviewsPage({
         onFinal={(subject, field) => setEditor({ subject, field })}
       />}
       {tab === "courses" && completionError && <p role="alert" className="text-sm text-red-500">{completionError}</p>}
-      {tab === "courses" && <div className="flex gap-2"><Button variant={!showCompletedFinal?"primary":"secondary"} onClick={()=>setShowCompletedFinal(false)}>Chờ nhận xét</Button><Button variant={showCompletedFinal?"primary":"secondary"} onClick={()=>setShowCompletedFinal(true)}>Đã hoàn thành</Button></div>}
+      {tab === "courses" && <div className="flex gap-2"><Button variant={!showCompletedFinal?"primary":"secondary"} onClick={()=>{setShowCompletedFinal(false);setFinalLimit(6);}}>Chờ nhận xét</Button><Button variant={showCompletedFinal?"primary":"secondary"} onClick={()=>{setShowCompletedFinal(true);setFinalLimit(6);}}>Đã hoàn thành</Button></div>}
       {tab === "courses" && (
         <div className="grid gap-4 md:grid-cols-3">
-          {ready.map((course) => (
+          {ready.slice(0, finalLimit).map((course) => (
             <article
               key={course.id}
               className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900"
@@ -142,6 +146,7 @@ export default function ReviewsPage({
           ))}
         </div>
       )}
+      {tab === "courses" && ready.length > finalLimit && <div className="flex justify-center"><Button onClick={() => setFinalLimit(n => n + 6)}>Xem thêm · {ready.length - finalLimit} lớp</Button></div>}
       {tab === "courses" && !ready.length && (
         <p className="rounded-2xl border border-dashed border-slate-300 p-8 text-center dark:border-slate-700">
           Không có nhận xét cuối khóa đang chờ. Bạn có thể chuẩn bị trước ở mục Mẫu nội dung.
