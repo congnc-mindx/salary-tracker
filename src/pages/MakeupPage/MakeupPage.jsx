@@ -1,5 +1,4 @@
 import { getPayrollMonth } from "../../utils/payrollPeriod";
-import SegmentedControl from "../../components/common/SegmentedControl";
 import { useState } from "react";
 
 import ExtraList from "../../components/ExtraList/ExtraList";
@@ -25,9 +24,9 @@ export default function MakeupPage({
   settings,
   openAdd,
   onEdit,
+  onDeferPayment,
   updateExtraStatus,
 }) {
-  const [periodBasis, setPeriodBasis] = useState("teaching");
   const [search, setSearch] = useState("");
   const [type, setType] = useState("");
   const [campus, setCampus] = useState("");
@@ -35,7 +34,7 @@ export default function MakeupPage({
 
   const teaching = extras.filter(
     (item) =>
-      (periodBasis === "payroll" ? getPayrollMonth(item) : item.datetime?.slice(0,7)) === selectedMonth &&
+      getPayrollMonth(item) === selectedMonth &&
       item.status !== "cancelled" &&
       teachingTypes.some((kind) => kind.value === item.type),
   );
@@ -103,6 +102,7 @@ export default function MakeupPage({
       settings={settings}
       openAdd={openAdd}
       onEdit={onEdit}
+      onDeferPayment={onDeferPayment}
       updateExtraStatus={updateExtraStatus}
       showHeader={false}
       showType
@@ -113,7 +113,6 @@ export default function MakeupPage({
       }
       filters={
         <div className="mb-4 rounded-3xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900">
-          <div className="mb-3"><SegmentedControl label="Xem lịch theo" value={periodBasis} onChange={setPeriodBasis} options={[{value:"teaching",label:"Theo ngày dạy"},{value:"payroll",label:"Theo tháng ghi công"}]} /></div>
           <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
             <Field
               label="Tìm kiếm"

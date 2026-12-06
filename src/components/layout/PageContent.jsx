@@ -20,7 +20,7 @@ export default function PageContent({
   summary,
   actions,
 }) {
-  const calendarProps = { selectedMonth, overview: summary.overview, holidays: data.holidays,
+  const calendarProps = { selectedMonth, sessions: summary.sessions, overview: summary.overview, holidays: data.holidays,
     onClassHoliday: actions.openClassHoliday, onEditExtra: actions.openEditTeaching,
     onEditHoliday: actions.openEditHoliday, updateSessionStatus: data.updateSessionStatus,
     updateExtraStatus: data.updateExtraStatus };
@@ -57,6 +57,7 @@ export default function PageContent({
         <MakeupPage
           selectedMonth={selectedMonth}
           extras={summary.adjustedExtras}
+          onDeferPayment={data.deferExtraPayment}
           settings={data.settings}
           openAdd={actions.openTeaching}
           onEdit={actions.openEditTeaching}

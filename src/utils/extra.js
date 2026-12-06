@@ -1,4 +1,4 @@
-import { getCourseTitle } from "./courseDisplay";
+import { getCourseTitle, getCampusCode } from "./courseDisplay";
 import {
   formatDateTimeVN,
   addHoursToTime,
@@ -58,6 +58,19 @@ export function extraSubtitle(item) {
   ]
     .filter(Boolean)
     .join(" · ");
+}
+
+export function extraDaySubtitle(item) {
+  const time = timeFromDateTime(item.datetime);
+  const hours = getExtraHours(item);
+  const [hour, minute] = time.split(':').map(Number);
+  const days = Math.floor((hour * 60 + minute + hours * 60) / 1440);
+  return [
+    `${time} – ${addHoursToTime(time, hours)}${days ? ` (+${days} ngày)` : ''}`,
+    item.type === 'trial' && item.trialMode === 'ONL' ? 'Online' : getCampusCode(item.campus),
+    `${hours} giờ`,
+    item.studentCount != null ? `${item.studentCount} học sinh` : '',
+  ].filter(Boolean).join(' · ');
 }
 
 export function validateTeachingExtra(values) {

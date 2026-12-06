@@ -1,4 +1,5 @@
-import { getPayrollMonth } from "../../utils/payrollPeriod";
+import PaymentDeferral from "../common/PaymentDeferral";
+import { getPayrollMonth, payrollDeferralLabel } from "../../utils/payrollPeriod";
 import {confirmAction} from "../common/feedback";
 import TimeBadge from "../common/TimeBadge";
 import { getCourseTitle } from "../../utils/courseDisplay";
@@ -8,14 +9,21 @@ import { Plus, Pencil } from "lucide-react";
 import CompactRecord from "../common/CompactRecord";
 
 import { money, statusText } from "../../utils/format";
-import { formatDateTimeVN } from "../../utils/date";
+import { formatDateTimeVN, timeFromDateTime, addHoursToTime } from "../../utils/date";
 import { getExtraAmount } from "../../services/income";
 import {
   getExtraHours,
   extraTitle,
-  extraSubtitle,
   extraTypeLabel,
 } from "../../utils/extra";
+
+function timeRange(item) {
+  const start = timeFromDateTime(item.datetime);
+  const hours = getExtraHours(item);
+  const [h, m] = start.split(':').map(Number);
+  const days = Math.floor((h * 60 + m + hours * 60) / 1440);
+  return `${start} – ${addHoursToTime(start, hours)}${days ? ` (+${days} ngày)` : ''}`;
+}
 
 const badges = {
   makeup: "bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300",
@@ -56,6 +64,7 @@ export default function ExtraList({
   settings,
   openAdd,
   onEdit,
+  onDeferPayment,
   updateExtraStatus,
   filters = null,
   emptyMessage,
@@ -136,9 +145,8 @@ export default function ExtraList({
                 <TimeBadge label primary={{makeup:"Dạy\nbù",judge:"Giám\nkhảo",substitute:"Dạy\nthay",trial:"Dạy\nTN"}[item.type]} tone={{makeup:'blue',judge:'purple',substitute:'teal',trial:'orange'}[item.type]} />
                 <div className="flex min-w-0 flex-1 flex-col self-stretch">
                   <p className="break-words text-base font-black text-brand-700 dark:text-brand-300">{displayTitle}</p>
-                  <p className="mt-1 text-sm font-semibold">{formatDateTimeVN(item.datetime)}</p>
+                  <p className={`mt-1 text-sm font-semibold ${payrollDeferralLabel(item) ? "text-amber-700 dark:text-amber-300" : ""}`}>{payrollDeferralLabel(item) || formatDateTimeVN(item.datetime)}</p>
                   <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{getExtraHours(item)} giờ{item.studentCount != null ? ` · ${item.studentCount} học sinh` : ''}{item.note && <span> · {item.note}</span>}</p>
-                  {getPayrollMonth(item) !== item.datetime?.slice(0,7) && <p className="mt-1 text-xs font-semibold text-amber-700 dark:text-amber-300">Ghi công {getPayrollMonth(item).split("-").reverse().join("/")}</p>}
                   <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-2 dark:border-slate-700">
                     <strong className="text-brand-700 dark:text-brand-300">{amountText}</strong>
                     <StatusBadge status={item.status} autoCompleted={item.autoCompleted} />
@@ -161,16 +169,21 @@ export default function ExtraList({
                     <StatusBadge status={item.status} autoCompleted={item.autoCompleted} />
                   </div>
 
-                  <p className="whitespace-pre-wrap break-words text-sm leading-7 text-slate-600 dark:text-slate-300">
-                    {extraSubtitle(item)}
-                    {` · Ghi công ${getPayrollMonth(item).split("-").reverse().join("/")}`}
-                  </p>
-
-                  <p className="text-xl font-black text-brand-700 dark:text-brand-400">
-                    {amountText}
-                  </p>
-
-                  <div className="flex flex-wrap justify-end gap-2">
+                  <dl className="grid grid-cols-2 gap-x-5 gap-y-4">
+                    {[
+                      ['Ngày dạy thực tế', formatDateTimeVN(item.datetime).split(' ')[0]],
+                      ['Giờ dạy', timeRange(item)],
+                      ['Cơ sở / Hình thức', item.type === 'trial' && item.trialMode === 'ONL' ? 'Online' : item.campus || '—'],
+                      ['Thời lượng', `${getExtraHours(item)} giờ`],
+                      ...(item.studentCount != null ? [['Số học sinh', `${item.studentCount} học sinh`]] : []),
+                      ['Tháng thanh toán', getPayrollMonth(item).split('-').reverse().join('/')],
+                    ].map(([label, value]) => <div key={label} className="min-w-0"><dt className="text-xs text-slate-500 dark:text-slate-400">{label}</dt><dd className="mt-1 break-words text-sm font-semibold">{value}</dd></div>)}
+                  </dl>
+                  {item.note && <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60"><p className="mb-1 text-xs text-slate-500 dark:text-slate-400">Ghi chú</p><p className="whitespace-pre-wrap break-words text-sm leading-relaxed">{item.note}</p></div>}
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4 dark:border-slate-700">
+                    <p className="text-xl font-black text-brand-700 dark:text-brand-300">{amountText}</p>
+                    <div className="ml-auto flex flex-wrap items-center gap-2">
+                    {item.type === "makeup" && onDeferPayment && <PaymentDeferral item={item} onSave={onDeferPayment}/>}
                     {onEdit && (
                       <button
                         type="button"
@@ -194,6 +207,7 @@ export default function ExtraList({
                         Hủy
                       </button>
                     )}
+                    </div>
                   </div>
                 </div>
               )}

@@ -177,6 +177,15 @@ export default function useIncomeApp(userId) {
     return data.addExtra(payload, id);
   }
 
+  async function deferExtraPayment(item, payrollMonth) {
+    setBookingError('');
+    data.clearSaveError();
+    const existing = data.extras.find(e => e.id === item.id);
+    if (!existing || existing.type !== 'makeup') throw new Error('Ca dạy bù không còn tồn tại. Hãy đóng và mở lại danh sách.');
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(payrollMonth) || payrollMonth < existing.datetime.slice(0,7)) throw new Error('Chọn tháng thanh toán từ tháng thực dạy trở đi.');
+    return data.addExtra({payrollMonth}, existing.id);
+  }
+
   function openTeachingModal(nextModal) {
     setBookingError("");
     data.clearSaveError();
@@ -204,20 +213,17 @@ export default function useIncomeApp(userId) {
 
     const nextByKey = new Map(after.sessions.map((item) => [item.key, item]));
 
-    // Override cũ đang gắn với số buổi.
-    // Không cho phép âm thầm chuyển trạng thái đó sang ngày khác.
-    for (const override of data.overrides) {
+    const movedOverrides = data.overrides.flatMap(override => {
       const oldSession = previousByKey.get(override.key);
-      const newSession = nextByKey.get(override.key);
-
-      if (oldSession && (!newSession || oldSession.date !== newSession.date)) {
-        throw new Error(
-          `Thay đổi này làm dời buổi ${oldSession.sessionNo} của lớp ` +
-            `${oldSession.courseCode}, trong khi buổi đó đã có trạng thái lưu riêng. ` +
-            "Cần xử lý trạng thái buổi này trước để tránh gán nhầm sang ngày khác.",
-        );
-      }
-    }
+      const next = nextByKey.get(override.key);
+      return oldSession && next && oldSession.date !== next.date
+        ? [{...oldSession, nextDate: next.date, savedStatus: override.status}] : [];
+    });
+    if (movedOverrides.length && !await confirmAction(
+      'Các buổi sau sẽ đổi ngày và giữ trạng thái đã lưu:\n' +
+      movedOverrides.map(s => `${s.courseCode} · buổi ${s.sessionNo}: ${s.date} → ${s.nextDate} (${s.savedStatus === 'confirmed' ? 'Đã xác nhận' : s.savedStatus === 'cancelled' ? 'Đã hủy' : s.savedStatus === 'covered' ? 'Dạy thay bởi GV khác' : 'Dự kiến'})`).join('\n') +
+      '\nThu nhập sẽ được tính lại theo ngày mới. Tiếp tục?'
+    )) return false;
 
     const beforeExtras = applyHolidaysToExtras(data.extras, data.holidays);
 
@@ -247,7 +253,7 @@ export default function useIncomeApp(userId) {
     // Những buổi đã xác nhận bị đổi ngày hoặc đổi trạng thái
     // cần được người dùng thấy trước khi ghi.
     const changedConfirmedSessions = before.sessions.filter((item) => {
-      if (item.status !== "confirmed") return false;
+      if (item.status !== "confirmed" || movedOverrides.some(s => s.key === item.key)) return false;
 
       const next = nextByKey.get(item.key);
 
@@ -427,6 +433,7 @@ export default function useIncomeApp(userId) {
       ...data,
       saveCourse: saveCourseWithConflictCheck,
       addExtra: addExtraWithConflictCheck,
+      deferExtraPayment,
       addHoliday: saveHolidayWithCheck,
       deleteHoliday: deleteHolidayWithCheck,
       saveError: bookingError || data.saveError,

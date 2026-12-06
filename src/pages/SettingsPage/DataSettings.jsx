@@ -1,7 +1,5 @@
-import SegmentedControl from "../../components/common/SegmentedControl";
 import MonthPicker from "../../components/common/MonthPicker";
 import {notify} from "../../components/common/feedback";
-import SharedSelect from "../../components/common/SharedSelect";
 import { useRef, useState } from "react";
 import { Download, FileSpreadsheet, Upload, Database } from "lucide-react";
 import ModalShell from "../../components/common/ModalShell";
@@ -116,11 +114,12 @@ export default function DataSettings({ data }) {
             Tổng hợp tháng, từng buổi học, lịch phát sinh, lớp và ngày nghỉ. Tối
             đa 5 năm gần nhất.
           </p>
-          <div className="my-4 space-y-3">
-            <SegmentedControl label="Phạm vi xuất Excel" value={periodMode} onChange={setPeriodMode} options={[{value:'month',label:'Tháng'},{value:'year',label:'Năm'}]}/>
-            <div className="space-y-2"><p className="text-sm font-bold">{periodMode==='month'?'Tháng dữ liệu':'Năm dữ liệu'}</p>
-            <div className="h-14">{periodMode==='month' ? <MonthPicker value={month} onChange={setMonth}/> : <SharedSelect value={year} onChange={e=>setYear(Number(e.target.value))} className="h-11 w-full rounded-xl border border-slate-300 bg-white px-3 dark:border-slate-700 dark:bg-slate-950">{Array.from({length:5},(_,i)=>currentYear-i).map(y=><option key={y}>{y}</option>)}</SharedSelect>}</div>
-            </div>
+          <div className="my-4 space-y-2">
+            <p className="text-sm font-bold">Kỳ dữ liệu</p>
+            <MonthPicker label="Chọn tháng hoặc cả năm để xuất Excel" value={periodMode === 'year' ? String(year) : month}
+              disabled={busy || data.saving} min={`${currentYear-4}-01`} max={`${currentYear}-12`}
+              onChange={value => {setMonth(value);setPeriodMode('month');}}
+              onYearChange={value => {setYear(value);setPeriodMode('year');}} />
           </div>
           <Button
             variant="reviewSave" className="mt-auto w-full"

@@ -177,6 +177,7 @@ export default function HolidayModal({
       onClose={onClose}
     >
       <fieldset disabled={saving} className="min-w-0 space-y-4">
+        <div className="grid gap-4 sm:grid-cols-2">
         <SelectField
           label="Loại nghỉ"
           value={kind}
@@ -208,6 +209,7 @@ export default function HolidayModal({
           />
         )}
 
+        </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <DatePicker
             label="Từ ngày"

@@ -1,3 +1,4 @@
+import { extraDaySubtitle } from "../../utils/extra";
 import Button from "../common/Button";
 import {confirmAction} from "../common/feedback";
 import { calendarEventTitle } from "./calendarModel";
@@ -23,6 +24,7 @@ import {
 
 export default function CalendarBoard({
   selectedMonth,
+  sessions = [],
   overview,
   holidays = [],
   onClassHoliday,
@@ -102,7 +104,7 @@ export default function CalendarBoard({
       !await confirmAction(
         `Bạn có chắc muốn hủy ${item.title} ngày ${formatDateVN(
           item.date,
-        )} không?\n\nLịch sẽ được ẩn và không tính thu nhập.`,
+        )} không?\n\nHủy buổi sẽ ẩn lịch và bỏ tiền công, KHÔNG lùi sang tuần sau. Nếu lớp nghỉ, chọn Nghỉ / lùi buổi.`,
       )
     ) {
       return;
@@ -124,13 +126,13 @@ export default function CalendarBoard({
         className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800"
       >
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <p className="break-words font-black text-slate-900 dark:text-slate-100">
               {item.title}
             </p>
 
             <p className="mt-1 break-words text-sm text-slate-500 dark:text-slate-400">
-              {item.description}
+              {item.isExtra ? extraDaySubtitle(item.source) : item.description}
             </p>
           </div>
 
@@ -186,7 +188,9 @@ export default function CalendarBoard({
 
   return (
     <div className="space-y-3" style={{ "--calendar-weeks": weekCount }}>
-      {!detailsOnly && <><div className="overflow-hidden rounded-3xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
+      {!detailsOnly && <>
+        {sessions.some(s=>s.status === "cancelled") && <details className="mb-3 rounded-xl border border-amber-500/40 p-3"><summary className="cursor-pointer font-bold text-amber-600">Buổi đã hủy · Khôi phục</summary><div className="mt-3 flex flex-wrap gap-3">{sessions.filter(s=>s.status === "cancelled").map(s=><Button key={s.key} variant="reviewSave" onClick={async()=>{if(await confirmAction(`Khôi phục ${s.courseCode} · buổi ${s.sessionNo} ngày ${formatDateVN(s.date)}?`))await updateSessionStatus(s.key, s.date < new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Ho_Chi_Minh"}) ? "confirmed" : "planned");}}>Khôi phục {s.courseCode} · buổi {s.sessionNo} · {formatDateVN(s.date)}</Button>)}</div></details>}
+<div className="overflow-hidden rounded-3xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
         <div className="w-full">
           <div className="w-full min-w-0">
             <div className="grid grid-cols-7 border-b border-slate-200 dark:border-slate-700">
