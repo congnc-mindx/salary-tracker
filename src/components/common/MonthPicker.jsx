@@ -29,7 +29,7 @@ export default function MonthPicker({ value, onChange, onYearChange, label = 'Ch
         <div className="mb-3 flex items-center justify-between gap-2">
           <button type="button" aria-label="Năm trước" disabled={year <= minYear} onClick={() => setYear(y => Math.max(minYear, y - 1))} className="rounded-lg p-2 hover:bg-slate-100 disabled:opacity-25 dark:hover:bg-slate-800"><ChevronLeft size={18} /></button>
           {onYearChange ? <button type="button" onClick={chooseYear} aria-label={`Chọn cả năm ${year}`} aria-pressed={yearSelected}
-            className={`flex min-h-12 flex-1 flex-col items-center rounded-xl border px-4 py-2 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500 ${yearSelected ? 'border-brand-600 bg-brand-600 text-white' : 'border-brand-300 bg-brand-50 text-brand-700 hover:bg-brand-100 dark:border-brand-700 dark:bg-brand-950 dark:text-brand-300 dark:hover:bg-brand-900'}`}>
+            className={`inline-flex h-10 min-w-24 items-center justify-center rounded-lg border px-5 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500 ${yearSelected ? 'border-brand-600 bg-brand-600 text-white' : 'border-brand-300 bg-brand-50 text-brand-700 hover:bg-brand-100 dark:border-brand-700 dark:bg-brand-950 dark:text-brand-300 dark:hover:bg-brand-900'}`}>
             <span className="text-base font-black">{year}</span>
           </button> : <strong>{year}</strong>}
           <button type="button" aria-label="Năm sau" disabled={year >= maxYear} onClick={() => setYear(y => Math.min(maxYear, y + 1))} className="rounded-lg p-2 hover:bg-slate-100 disabled:opacity-25 dark:hover:bg-slate-800"><ChevronRight size={18} /></button>

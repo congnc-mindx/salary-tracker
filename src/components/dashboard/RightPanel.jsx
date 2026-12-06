@@ -1,4 +1,4 @@
-import { money } from "../../utils/format";
+import { money } from "../../utils/displayFormat";
 
 export default function RightPanel({
   expectedIncome,

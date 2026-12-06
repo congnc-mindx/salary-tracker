@@ -13,7 +13,7 @@ import {
   formatDateVN,
 } from "../../utils/date";
 
-import { money, statusText } from "../../utils/format";
+import { money, statusText } from "../../utils/displayFormat";
 
 import { holidayContains, isPersonalHoliday } from "../../utils/holidays";
 

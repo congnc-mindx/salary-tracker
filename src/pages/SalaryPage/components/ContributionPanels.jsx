@@ -1,7 +1,7 @@
 import { useState } from "react";
 import StatPanel from "./StatPanel";
 import ModalShell from "../../../components/common/ModalShell";
-import { money } from "../../../utils/format";
+import { money } from "../../../utils/displayFormat";
 import { formatDateVN } from "../../../utils/date";
 import { percent, WORK_TYPES } from "../statisticsModel";
 const focus = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500";

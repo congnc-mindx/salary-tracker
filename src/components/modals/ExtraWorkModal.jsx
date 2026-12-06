@@ -9,7 +9,7 @@ import { datetimeNowLocal, dateFromDateTime } from "../../utils/date";
 
 import { getDefaultStatusByDate, getExtraAmount } from "../../services/income";
 
-import { money } from "../../utils/format";
+import { money } from "../../utils/displayFormat";
 
 export default function ExtraWorkModal({ type, settings, onClose, onSave }) {
   const [classCode, setClassCode] = useState(

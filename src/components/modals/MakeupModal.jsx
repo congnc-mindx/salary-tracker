@@ -10,7 +10,7 @@ import TimeSelect from "../common/TimeSelect";
 import { todayISO, parseDate, toISO, addHoursToTime } from "../../utils/date";
 
 import { mergeCampuses } from "../../utils/campuses";
-import { money } from "../../utils/format";
+import { money } from "../../utils/displayFormat";
 
 import { getDefaultStatusByDate, getExtraAmount } from "../../services/income";
 

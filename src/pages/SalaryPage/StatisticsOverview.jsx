@@ -2,7 +2,7 @@ import usePayrollLedger from "../../hooks/usePayrollLedger";
 import {financialSummary,payrollTrend} from "./reconciliation/payrollLedger";
 import { percent, WORK_TYPES } from "./statisticsModel";
 import { useState } from "react";
-import { money } from "../../utils/format";
+import { money } from "../../utils/displayFormat";
 import { formatDateVN, getMonthLabel } from "../../utils/date";
 import useStatistics from "./useStatistics";
 import StatPanel from "./components/StatPanel";
@@ -38,7 +38,6 @@ export default function SalaryPage({
   const {byMonth,error:payrollError} = usePayrollLedger(userId,selectedMonth,mode === "year");
   const financial=financialSummary(mode === "year" ? stats.trend : [{month:selectedMonth,total:stats.total}],byMonth);
   const taxFinancial=mode === "year" ? financialSummary(stats.taxTrend,byMonth) : financial;
-  const taxCoverage=mode === "year" ? stats.taxTrend.filter(m=>byMonth[m.month] || m.count>0).length : 0;
   const cards = [
     {
       label: financial.months ? "Tiền công" : "Tổng thu nhập dự kiến",
@@ -49,7 +48,7 @@ export default function SalaryPage({
     {
       label: taxFinancial.actualTax ? "Thuế đã khấu trừ" : mode === "year" ? "Thuế cả năm (ước tính)" : "Thuế dự kiến",
       value: taxFinancial.tax == null ? "Chưa đủ dữ liệu" : money(taxFinancial.tax),
-      detail: mode === "year" ? `Công T12/${Number(selectedMonth.slice(0,4))-1}–T11/${selectedMonth.slice(0,4)} · ${taxCoverage}/12 tháng có dữ liệu` : "Ước tính khấu trừ 10%",
+      detail: mode === "year" ? `Công T12/${Number(selectedMonth.slice(0,4))-1}–T11/${selectedMonth.slice(0,4)}` : "Ước tính khấu trừ 10%",
     },
     {
       label: mode === "year" ? "Thực lĩnh theo kỳ nhận" : "Thực lĩnh dự kiến",

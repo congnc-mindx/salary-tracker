@@ -1,4 +1,4 @@
-import SelectField from "../../components/common/SelectField";
+import SectionTabs from "../../components/common/SectionTabs";
 import { isRecentReviewSession } from "./pendingReviewsModel";
 import {notify} from "../../components/common/feedback";
 import Button from "../../components/common/Button";
@@ -36,7 +36,6 @@ export default function ReviewsPage({
   }));
   const [completionBusy, setCompletionBusy] = useState(false);
   const [finalLimit, setFinalLimit] = useState(6);
-  const [showCompletedFinal,setShowCompletedFinal]=useState(false);
   const [completionError, setCompletionError] = useState("");
   async function completeFinal(course, completed) {
     if (completionBusy) return;
@@ -53,6 +52,7 @@ export default function ReviewsPage({
     }
   }
   const [tab, setTab] = useState("sessions");
+  const showCompletedFinal = tab === "completed";
   const [editor, setEditor] = useState(null);
   const now = useNow();
   const today = toISO(new Date(now));
@@ -64,38 +64,16 @@ export default function ReviewsPage({
     "rounded-xl bg-brand-600 px-4 py-2 text-sm font-bold text-white";
   return (
     <section className="space-y-5">
-      <div className="flex flex-wrap gap-2" aria-label="Nội dung nhận xét">
-        {[
-          ["sessions", "Theo buổi học"],
-          ["courses", "Cuối khóa"],
-          ["templates", "Mẫu nội dung"],
-        ].map(([key, label]) => (
-          <button
-            key={key}
-            type="button"
-            aria-pressed={tab === key}
-            onClick={() => {
-              setTab(key);
-            }}
-            className={
-              tab === key
-                ? "border-b-2 border-brand-500 px-4 py-3 text-sm font-bold text-brand-600 dark:text-brand-300"
-                : "border-b-2 border-transparent px-4 py-3 text-sm font-bold text-slate-500 hover:text-brand-600 dark:text-slate-400"
-            }
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      {tab !== "templates" && <p className="text-sm text-slate-500 dark:text-slate-400">
-        {tab === "courses"
-          ? "Hiển thị các buổi cuối khóa trong 7 ngày gần nhất."
-          : tab === "sessions"
-            ? "Hiển thị buổi 1–13 trong 7 ngày gần nhất, từ giờ bắt đầu. Buổi 14 dùng mục Cuối khóa."
-            : ""}
-      </p>}
-      {tab === "sessions" && (
+      <SectionTabs label="Nội dung nhận xét" value={tab} onChange={value => {setTab(value);setFinalLimit(6);}} options={[
+        {value:'sessions',label:'Theo buổi',description:'Soạn nhận xét cho từng buổi học'},
+        {value:'courses',label:'Cuối khoá',description:'Tổng kết và đề xuất cuối khóa'},
+        {value:'templates',label:'Mẫu Zalo',description:'Quản lý mẫu nội dung nhận xét'},
+        {value:'completed',label:'Hoàn thành',description:'Xem và sao chép lại nhận xét'},
+      ]}/>
+      {(tab === "sessions" || tab === "completed") && (
         <SessionReviewsPanel
+          key={tab}
+          showCompleted={showCompletedFinal}
           userId={userId}
           courses={courses}
           sessions={sessions}
@@ -110,9 +88,10 @@ export default function ReviewsPage({
         onSaveGroup={onSaveSubjectGroup}
         onFinal={(subject, field) => setEditor({ subject, field })}
       />}
-      {tab === "courses" && completionError && <p role="alert" className="text-sm text-red-500">{completionError}</p>}
-      {tab === "courses" && <div className="max-w-xs"><SelectField label="Trạng thái nhận xét" value={showCompletedFinal?'done':'pending'} onChange={v=>{setShowCompletedFinal(v==='done');setFinalLimit(6);}} options={[{value:'pending',label:'Chờ nhận xét'},{value:'done',label:'Đã hoàn thành'}]}/></div>}
-      {tab === "courses" && (
+      {(tab === "courses" || tab === "completed") && completionError && <p role="alert" className="text-sm text-red-500">{completionError}</p>}
+      {(tab === "courses" || tab === "completed") && (
+        <div className="space-y-4">
+        {showCompletedFinal && <h2 className="text-lg font-black">Cuối khoá đã hoàn thành · {ready.length} lớp</h2>}
         <div className="grid gap-4 md:grid-cols-3">
           {ready.slice(0, finalLimit).map((course) => (
             <article
@@ -139,18 +118,19 @@ export default function ReviewsPage({
                 type="button"
                 onClick={() => setEditor({ course })}
               >
-                Soạn nhận xét
+                {showCompletedFinal ? "Xem nhận xét" : "Soạn nhận xét"}
               </button>
               {!showCompletedFinal && <Button variant="successOutline" disabled={completionBusy} onClick={() => completeFinal(course, true)}>Hoàn thành</Button>}
               </div>
             </article>
           ))}
         </div>
+        </div>
       )}
-      {tab === "courses" && ready.length > finalLimit && <div className="flex justify-center"><Button onClick={() => setFinalLimit(n => n + 6)}>Xem thêm · {ready.length - finalLimit} lớp</Button></div>}
-      {tab === "courses" && !ready.length && (
+      {(tab === "courses" || tab === "completed") && ready.length > finalLimit && <div className="flex justify-center"><Button onClick={() => setFinalLimit(n => n + 6)}>Xem thêm · {ready.length - finalLimit} lớp</Button></div>}
+      {(tab === "courses" || tab === "completed") && !ready.length && (
         <p className="rounded-2xl border border-dashed border-slate-300 p-8 text-center dark:border-slate-700">
-          Không có nhận xét cuối khóa đang chờ. Bạn có thể chuẩn bị trước ở mục Mẫu nội dung.
+          {showCompletedFinal ? "Chưa có nhận xét cuối khóa đã hoàn thành." : "Không có nhận xét cuối khóa đang chờ."}
         </p>
       )}
       {editor && (

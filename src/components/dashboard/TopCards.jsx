@@ -1,6 +1,6 @@
 import usePayrollLedger from "../../hooks/usePayrollLedger";
 import { Clock, Save, Wallet, CalendarDays } from "lucide-react";
-import { money } from "../../utils/format";
+import { money } from "../../utils/displayFormat";
 
 function numeric(value) {
   const result = Number(value);

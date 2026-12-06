@@ -1,6 +1,6 @@
 import { Plus } from "lucide-react";
 import clsx from "clsx";
-import { money, statusText } from "../../utils/format";
+import { money, statusText } from "../../utils/displayFormat";
 import { formatDateTimeVN } from "../../utils/date";
 import { getExtraAmount } from "../../services/income";
 

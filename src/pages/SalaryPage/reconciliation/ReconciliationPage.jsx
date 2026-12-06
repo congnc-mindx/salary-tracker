@@ -5,7 +5,7 @@ import { monthlyPayrollId, selectMonthlyPayroll } from "./monthly";
 import ModalShell from "../../../components/common/ModalShell";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Button from "../../../components/common/Button";
-import { money } from "../../../utils/format";
+import { money } from "../../../utils/displayFormat";
 import { getCampusCode, normalizeSearch } from "../../../utils/courseDisplay";
 import { parsePayroll } from "./parser";
 import { buildExpected } from "./expected";

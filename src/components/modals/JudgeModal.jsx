@@ -14,7 +14,7 @@ import {
   toISO,
 } from "../../utils/date";
 import { mergeCampuses } from "../../utils/campuses";
-import { money } from "../../utils/format";
+import { money } from "../../utils/displayFormat";
 import { validateTeachingExtra } from "../../utils/extra";
 import { getDefaultStatusByDate, getExtraAmount } from "../../services/income";
 

@@ -1,6 +1,8 @@
+import {claimNotificationVisit} from "../../utils/notificationVisit";
+import {subscribeMoneyVisibility, getMoneyHidden, toggleMoneyVisibility} from "../../utils/displayFormat";
 import RelativeWeekBadge from "../common/RelativeWeekBadge";
-import { useState } from "react";
-import { Bell, LoaderCircle, LogOut, Moon, Plus, Sun } from "lucide-react";
+import { useState, useEffect, useSyncExternalStore } from "react";
+import { Eye, EyeOff, Bell, LoaderCircle, LogOut, Moon, Plus, Sun } from "lucide-react";
 import MonthSwitcher from "../MonthSwitcher/MonthSwitcher";
 import ModalShell from "../common/ModalShell";
 import { currentMonthISO } from "../../utils/date";
@@ -31,6 +33,7 @@ function IconButton({ label, onClick, children }) {
 }
 
 export default function PageHeader({
+  userId,
   title,
   subtitle,
   showMonth = false,
@@ -44,7 +47,17 @@ export default function PageHeader({
   onOpenNotification,
   onSignOut,
 }) {
-  const [showNotifications, setShowNotifications] = useState(() => Array.isArray(notifications) && notifications.length > 0);
+  const [showNotifications, setShowNotifications] = useState(false);
+  const moneyHidden = useSyncExternalStore(subscribeMoneyVisibility, getMoneyHidden);
+  useEffect(() => {
+    function checkVisit() {
+      if (document.visibilityState !== 'hidden' && notifications.length && claimNotificationVisit(userId)) setShowNotifications(true);
+    }
+    checkVisit();
+    window.addEventListener('focus', checkVisit);
+    document.addEventListener('visibilitychange', checkVisit);
+    return () => { window.removeEventListener('focus', checkVisit); document.removeEventListener('visibilitychange', checkVisit); };
+  }, [userId, notifications.length]);
   const [showLogout, setShowLogout] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
@@ -124,6 +137,9 @@ export default function PageHeader({
             </button>
           )}
 
+          <IconButton label={moneyHidden ? 'Hiện số tiền' : 'Ẩn số tiền khi giới thiệu web'} onClick={toggleMoneyVisibility}>
+            {moneyHidden ? <EyeOff size={20} className="text-violet-500" /> : <Eye size={20} />}
+          </IconButton>
           <IconButton
             label={`Thông báo: ${notificationItems.length} lịch sắp tới`}
             onClick={() => setShowNotifications(true)}

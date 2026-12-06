@@ -1,8 +1,9 @@
+import {subscribeMoneyVisibility, getMoneyHidden} from "./utils/displayFormat";
 import SalaryIncomePublisher from "./components/sync/SalaryIncomePublisher";
 import { SubjectCatalogContext } from "./pages/ReviewsPage/SubjectCatalogContext";
 import { getCatalog } from "./pages/ReviewsPage/subjectCatalog";
 import SubjectGroupEditor from "./pages/ReviewsPage/components/SubjectGroupEditor";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 
 import useIncomeApp from "./hooks/useIncomeApp";
 
@@ -16,6 +17,7 @@ import AppModals from "./components/modals/AppModals";
 import CampusSettings from "./pages/SettingsPage/CampusSettings";
 
 export default function App({ user, onSignOut }) {
+  useSyncExternalStore(subscribeMoneyVisibility, getMoneyHidden);
   const [campusOpen, setCampusOpen] = useState(false);
   const [subjectGroupOpen, setSubjectGroupOpen] = useState(false);
 

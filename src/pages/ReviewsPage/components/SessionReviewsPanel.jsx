@@ -1,4 +1,3 @@
-import SelectField from "../../../components/common/SelectField";
 import {notify} from "../../../components/common/feedback";
 import Button from "../../../components/common/Button";
 import useNow from "../../../hooks/useNow";
@@ -9,6 +8,7 @@ import { buildPendingReviews, buildCompletedReviews } from "../pendingReviewsMod
 import PendingSessionCard from "./PendingSessionCard";
 
 export default function SessionReviewsPanel({
+  showCompleted = false,
   userId,
   courses,
   sessions,
@@ -19,7 +19,6 @@ export default function SessionReviewsPanel({
   const now = useNow(15_000);
   const [limit, setLimit] = useState(6);
   const [search, setSearch] = useState("");
-  const [showCompleted,setShowCompleted]=useState(false);
   const pending = showCompleted ? buildCompletedReviews(courses,sessions,now) : buildPendingReviews(courses,sessions,now);
   const visible=pending.filter(({course,session})=>`${getCourseTitle(course)} buổi ${session.sessionNo} ${session.date}`.toLowerCase().includes(search.toLowerCase().trim()));
   async function complete(courseId,sessionNo,completed) {
@@ -34,7 +33,6 @@ export default function SessionReviewsPanel({
           {showCompleted ? "Đã hoàn thành" : "Cần lấy nhận xét"} · {pending.length} buổi
         </h2>
         <div className="flex w-full flex-wrap items-end gap-3 sm:w-auto">
-      <div className="w-48"><SelectField label="Trạng thái nhận xét" value={showCompleted?'done':'pending'} onChange={v=>{setShowCompleted(v==='done');setLimit(6);}} options={[{value:'pending',label:'Chờ nhận xét'},{value:'done',label:'Đã hoàn thành'}]}/></div>
         <input
           aria-label="Tìm lớp cần nhận xét"
           value={search}

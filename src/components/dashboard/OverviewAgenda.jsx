@@ -8,7 +8,7 @@ import { buildAgenda, eventStart, shiftDay } from './agendaModel';
 import { formatDateVN } from '../../utils/date';
 import { getCourseTitle } from '../../utils/courseDisplay';
 import { extraTypeLabel, getExtraHours } from '../../utils/extra';
-import { money } from '../../utils/format';
+import { money } from '../../utils/displayFormat';
 import { isPersonalHoliday } from '../../utils/holidays';
 
 const panel = 'min-w-0 rounded-3xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900';
@@ -82,7 +82,6 @@ export default function OverviewAgenda({ overview, holidays, courses, calendarPr
   }
   const details = expanded && blocks[expanded];
   return <div className="space-y-5">
-    <p className={muted}>Lịch sắp tới theo giờ Việt Nam · Hết ca hôm nay hoặc từ 19:00 sẽ chuyển sang ngày mai. Bộ chọn tháng phía trên áp dụng cho thu nhập.</p>
     <div className="grid items-stretch gap-5 xl:grid-cols-2">
       {block('day',4,'Không có ca dạy trong ngày này.',<>
         <button type="button" className={link} onClick={() => onOpenCalendar(agenda.target)}>Mở lịch dạy tháng {Number(agenda.target.slice(5,7))} →</button>

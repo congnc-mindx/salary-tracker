@@ -5,7 +5,7 @@ import ModalShell from "../../../components/common/ModalShell";
 import Button from "../../../components/common/Button";
 import { canonicalClass, defaultCampus, TYPES } from "./model";
 import { getCourseTitle, getCampusCode, getPayrollCampusAliases } from "../../../utils/courseDisplay";
-import { money } from "../../../utils/format";
+import { money } from "../../../utils/displayFormat";
 const select =
   "mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-950";
 export default function ImportPreview({

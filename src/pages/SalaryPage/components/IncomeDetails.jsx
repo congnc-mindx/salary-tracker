@@ -2,7 +2,7 @@ import SharedSelect from "../../../components/common/SharedSelect";
 import { useState } from "react";
 import StatPanel from "./StatPanel";
 import ModalShell from "../../../components/common/ModalShell";
-import { money } from "../../../utils/format";
+import { money } from "../../../utils/displayFormat";
 import { formatDateVN } from "../../../utils/date";
 import { WORK_TYPES } from "../statisticsModel";
 export default function IncomeDetails({ stats }) {

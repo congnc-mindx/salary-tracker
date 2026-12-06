@@ -1,4 +1,4 @@
-import { money } from "../../../utils/format";
+import { money } from "../../../utils/displayFormat";
 import { getMonthLabel } from "../../../utils/date";
 import { WORK_TYPES } from "../statisticsModel";
 import StatPanel from "./StatPanel";

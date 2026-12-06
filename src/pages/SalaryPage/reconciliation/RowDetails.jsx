@@ -3,7 +3,7 @@ import MatchCandidates from "./MatchCandidates";
 import { useState } from "react";
 import ModalShell from "../../../components/common/ModalShell";
 import Button from "../../../components/common/Button";
-import { money } from "../../../utils/format";
+import { money } from "../../../utils/displayFormat";
 import { TYPES, GROUPS } from "./model";
 export default function RowDetails({
   item,

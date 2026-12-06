@@ -1,4 +1,4 @@
-import { money } from "../../../utils/format";
+import { money } from "../../../utils/displayFormat";
 import { GROUPS, TYPES } from "./model";
 const delta = (n) => `${n > 0 ? "+" : ""}${money(n)}`;
 export default function Results({ items, onSelect, busy = false }) {

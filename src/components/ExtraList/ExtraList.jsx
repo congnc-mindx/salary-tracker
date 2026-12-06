@@ -8,7 +8,7 @@ import { Plus, Pencil } from "lucide-react";
 
 import CompactRecord from "../common/CompactRecord";
 
-import { money, statusText } from "../../utils/format";
+import { money, statusText } from "../../utils/displayFormat";
 import { formatDateTimeVN, timeFromDateTime, addHoursToTime } from "../../utils/date";
 import { getExtraAmount } from "../../services/income";
 import {

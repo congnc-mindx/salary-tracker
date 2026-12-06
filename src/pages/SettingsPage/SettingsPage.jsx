@@ -1,9 +1,10 @@
+import SectionTabs from "../../components/common/SectionTabs";
 import {confirmAction} from "../../components/common/feedback";
 import SubjectSettings from "./SubjectSettings";
 import CampusEditor from "./CampusEditor";
 import { useState } from "react";
 import DataSettings from "./DataSettings";
-import { money } from "../../utils/format";
+import { money } from "../../utils/displayFormat";
 
 const cardClass =
   "rounded-3xl border border-slate-200 bg-white p-3 shadow-sm " +
@@ -29,23 +30,7 @@ export default function SettingsPage({
 
   return (
     <section className="space-y-3">
-      <nav aria-label="Nhóm cài đặt" className="flex flex-wrap gap-2">
-        {[
-          ["income", "Thu nhập"],
-          ["subjects", "Bộ môn"],
-          ["data", "Dữ liệu"],
-        ].map(([key, label]) => (
-          <button
-            key={key}
-            type="button"
-            aria-pressed={tab === key}
-            onClick={() => setTab(key)}
-            className={`min-h-11 rounded-xl px-5 text-sm font-bold ${tab === key ? "bg-brand-600 text-white" : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"}`}
-          >
-            {label}
-          </button>
-        ))}
-      </nav>
+      <div className="mb-5"><SectionTabs label="Nhóm cài đặt" value={tab} onChange={setTab} options={[{value:'income',label:'Thu nhập',description:'Mức lương và cơ sở giảng dạy'},{value:'subjects',label:'Bộ môn',description:'Quản lý bộ môn và học phần'},{value:'data',label:'Dữ liệu',description:'Xuất Excel, sao lưu và khôi phục'}]}/></div>
       {tab === "subjects" && <SubjectSettings settings={settings} onSave={data.saveSubjectGroup}/>}
       {tab === "data" && <DataSettings data={data} />}
       {tab === "income" && (

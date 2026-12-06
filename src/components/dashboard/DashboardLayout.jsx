@@ -91,6 +91,7 @@ export default function DashboardLayout({
 
         <main className="min-w-0 flex-1 p-4 pb-28 lg:p-5 2xl:p-8 lg:pb-28 xl:pb-8">
           <PageHeader
+            userId={userId}
             title={page.title}
             subtitle={page.subtitle}
             showMonth={page.showMonth}
