@@ -1,3 +1,4 @@
+import { getPayrollMonth } from "../../utils/payrollPeriod";
 import {taxWorkMonths} from "./reconciliation/payrollLedger";
 import { getCourseTitle } from "../../utils/courseDisplay";
 import useNow from "../../hooks/useNow";
@@ -54,6 +55,7 @@ export default function useStatistics({
         title: extraTitle(item),
         campus: item.campus || "",
         date: item.datetime.slice(0, 10),
+        payrollMonth: getPayrollMonth(item),
         time: item.datetime.slice(11, 16),
         amount: getExtraAmount(item, settings),
         hours: getExtraHours(item),
@@ -77,12 +79,13 @@ export default function useStatistics({
       ...adjusted
         .filter(
           (item) =>
-            item.status === "leave" && item.datetime.startsWith(period),
+            item.status === "leave" && getPayrollMonth(item).startsWith(period),
         )
         .map((item) => ({
           id: item.id,
           title: extraTitle(item),
           date: item.datetime.slice(0, 10),
+        payrollMonth: getPayrollMonth(item),
           reason: "Lịch phát sinh nghỉ",
           amount: getExtraRawAmount(item, settings),
         })),

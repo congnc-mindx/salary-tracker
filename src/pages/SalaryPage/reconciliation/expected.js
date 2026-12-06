@@ -1,3 +1,4 @@
+import { getPayrollMonth } from "../../../utils/payrollPeriod";
 import { getCourseTitle, getCampusCode } from "../../../utils/courseDisplay";
 import { getExtraAmount } from "../../../services/income";
 import { getExtraHours, extraTitle } from "../../../utils/extra";
@@ -58,6 +59,7 @@ export function buildExpected({
           type: e.type,
           ...(e.type === "trial" ? {trialMode:e.trialMode || "OFF"} : {}),
           date: e.datetime.slice(0, 10),
+          payrollMonth: getPayrollMonth(e),
           time: e.datetime.slice(11, 16),
           hours,
           students: e.studentCount ?? null,

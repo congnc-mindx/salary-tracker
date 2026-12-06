@@ -1,3 +1,4 @@
+import SelectField from "../../components/common/SelectField";
 import { isRecentReviewSession } from "./pendingReviewsModel";
 import {notify} from "../../components/common/feedback";
 import Button from "../../components/common/Button";
@@ -78,8 +79,8 @@ export default function ReviewsPage({
             }}
             className={
               tab === key
-                ? button
-                : "rounded-xl bg-white px-4 py-2 text-sm font-bold dark:bg-slate-800"
+                ? "border-b-2 border-brand-500 px-4 py-3 text-sm font-bold text-brand-600 dark:text-brand-300"
+                : "border-b-2 border-transparent px-4 py-3 text-sm font-bold text-slate-500 hover:text-brand-600 dark:text-slate-400"
             }
           >
             {label}
@@ -110,7 +111,7 @@ export default function ReviewsPage({
         onFinal={(subject, field) => setEditor({ subject, field })}
       />}
       {tab === "courses" && completionError && <p role="alert" className="text-sm text-red-500">{completionError}</p>}
-      {tab === "courses" && <div className="flex gap-2"><Button variant={!showCompletedFinal?"primary":"secondary"} onClick={()=>{setShowCompletedFinal(false);setFinalLimit(6);}}>Chờ nhận xét</Button><Button variant={showCompletedFinal?"primary":"secondary"} onClick={()=>{setShowCompletedFinal(true);setFinalLimit(6);}}>Đã hoàn thành</Button></div>}
+      {tab === "courses" && <div className="max-w-xs"><SelectField label="Trạng thái nhận xét" value={showCompletedFinal?'done':'pending'} onChange={v=>{setShowCompletedFinal(v==='done');setFinalLimit(6);}} options={[{value:'pending',label:'Chờ nhận xét'},{value:'done',label:'Đã hoàn thành'}]}/></div>}
       {tab === "courses" && (
         <div className="grid gap-4 md:grid-cols-3">
           {ready.slice(0, finalLimit).map((course) => (

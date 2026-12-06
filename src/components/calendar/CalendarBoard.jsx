@@ -1,3 +1,4 @@
+import Button from "../common/Button";
 import {confirmAction} from "../common/feedback";
 import { calendarEventTitle } from "./calendarModel";
 import { useState } from "react";
@@ -152,8 +153,8 @@ export default function CalendarBoard({
 
         <div className="mt-3 flex flex-wrap gap-2">
           {item.kind === "class" && (
-            <ActionButton onClick={() => bookClassHoliday(item)}>
-              Lớp nghỉ
+            <ActionButton variant="reviewUpdate" onClick={() => bookClassHoliday(item)}>
+              Nghỉ / lùi buổi
             </ActionButton>
           )}
 
@@ -168,7 +169,7 @@ export default function CalendarBoard({
           )}
 
           {(item.kind === "class" || item.isExtra) && (
-            <ActionButton onClick={() => cancelEvent(item)}>
+            <ActionButton variant="danger" onClick={() => cancelEvent(item)}>
               Hủy lịch
             </ActionButton>
           )}
@@ -315,16 +316,8 @@ export default function CalendarBoard({
   );
 }
 
-function ActionButton({ children, onClick }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="rounded-xl bg-slate-100 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-200 dark:bg-slate-700 dark:text-slate-100 dark:hover:bg-slate-600"
-    >
-      {children}
-    </button>
-  );
+function ActionButton({ children, onClick, variant = "reviewLoad" }) {
+  return <Button variant={variant} onClick={onClick}>{children}</Button>;
 }
 
 function Legend({ color, label }) {

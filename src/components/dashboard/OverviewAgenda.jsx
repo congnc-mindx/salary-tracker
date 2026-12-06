@@ -1,3 +1,4 @@
+import RelativeWeekBadge from "../common/RelativeWeekBadge";
 import TimeBadge from "../common/TimeBadge";
 import { useState } from 'react';
 import useNow from '../../hooks/useNow';
@@ -57,7 +58,7 @@ export default function OverviewAgenda({ overview, holidays, courses, calendarPr
         </span>
         {item.isExtra && <span className={`mt-1 block ${muted}`}>{money(item.amount)}</span>}
       </span>
-      <span className="flex shrink-0 items-center gap-2"><span className="max-w-24 rounded-lg bg-slate-100 px-2 py-1 text-xs font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">{status}</span><span aria-hidden="true">›</span></span>
+      <span className="flex shrink-0 items-center gap-2">{showDate && !inactive ? <RelativeWeekBadge date={item.date}/> : <span className="max-w-24 rounded-lg bg-slate-100 px-2 py-1 text-xs font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">{status}</span>}<span aria-hidden="true">›</span></span>
     </button>;
   }
   function leaveRow(holiday) {

@@ -408,7 +408,7 @@ export default function ReconciliationPage({
             change(r=>({...r,links:{...r.links,[sourceId]:[...new Set([...existing,picked.expected.id])]}}));
             setSelected("source:"+sourceId);
           }}
-          expected={live.filter(e=>e.date.startsWith(matchMonth))}
+          expected={live.filter(e=>(e.payrollMonth || e.date).startsWith(matchMonth))}
           payrollMonth={selectedMonth}
           matchMonth={matchMonth}
           onMatchMonth={setMatchMonth}

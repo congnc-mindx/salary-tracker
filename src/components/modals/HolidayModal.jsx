@@ -108,6 +108,7 @@ export default function HolidayModal({
           .map((item) => ({
             ...item,
             action: "postpone",
+            nextDate: result.sessions.find(s=>s.courseId===item.courseId && s.sessionNo===item.sessionNo)?.date,
           })),
       ].sort((a, b) =>
         `${a.date} ${a.startTime}`.localeCompare(`${b.date} ${b.startTime}`),
@@ -305,7 +306,7 @@ export default function HolidayModal({
                         />
                       ) : (
                         <p className="text-sm font-bold text-amber-700 dark:text-amber-300">
-                          Lùi buổi sang lịch học tiếp theo
+                          {item.nextDate ? `Học lại: ${formatDateVN(item.nextDate)} · Tiền công dự kiến chuyển theo ngày mới` : "Lùi buổi sang lịch học tiếp theo"}
                         </p>
                       )}
                     </div>

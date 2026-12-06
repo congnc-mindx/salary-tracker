@@ -1,3 +1,4 @@
+import SelectField from "../../../components/common/SelectField";
 import {notify} from "../../../components/common/feedback";
 import Button from "../../../components/common/Button";
 import useNow from "../../../hooks/useNow";
@@ -32,6 +33,8 @@ export default function SessionReviewsPanel({
         <h2 className="text-lg font-black">
           {showCompleted ? "Đã hoàn thành" : "Cần lấy nhận xét"} · {pending.length} buổi
         </h2>
+        <div className="flex w-full flex-wrap items-end gap-3 sm:w-auto">
+      <div className="w-48"><SelectField label="Trạng thái nhận xét" value={showCompleted?'done':'pending'} onChange={v=>{setShowCompleted(v==='done');setLimit(6);}} options={[{value:'pending',label:'Chờ nhận xét'},{value:'done',label:'Đã hoàn thành'}]}/></div>
         <input
           aria-label="Tìm lớp cần nhận xét"
           value={search}
@@ -39,8 +42,8 @@ export default function SessionReviewsPanel({
           placeholder="Tìm lớp, buổi hoặc ngày…"
           className="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm sm:w-72 dark:border-slate-700 dark:bg-slate-900"
         />
+        </div>
       </div>
-      <div className="flex gap-2"><Button variant={!showCompleted?"primary":"secondary"} onClick={()=>{setShowCompleted(false);setLimit(6);}}>Chờ nhận xét</Button><Button variant={showCompleted?"primary":"secondary"} onClick={()=>{setShowCompleted(true);setLimit(6);}}>Đã hoàn thành</Button></div>
       <div className="grid items-start gap-4 md:grid-cols-3">
         {visible.slice(0, limit).map((item) => (
           <PendingSessionCard

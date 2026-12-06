@@ -130,6 +130,7 @@ export function validateBackup(value) {
           "Trạng thái buổi học không hợp lệ.",
         );
       if (name === "extras") {
+        check(!d.payrollMonth || /^\d{4}-(0[1-9]|1[0-2])$/.test(d.payrollMonth), "Tháng ghi công không hợp lệ.");
         check(
           ["makeup", "substitute", "trial", "judge"].includes(d.type) &&
             typeof d.datetime === "string" &&

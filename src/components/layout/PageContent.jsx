@@ -55,7 +55,8 @@ export default function PageContent({
     case "makeup":
       return (
         <MakeupPage
-          extras={summary.monthExtras}
+          selectedMonth={selectedMonth}
+          extras={summary.adjustedExtras}
           settings={data.settings}
           openAdd={actions.openTeaching}
           onEdit={actions.openEditTeaching}

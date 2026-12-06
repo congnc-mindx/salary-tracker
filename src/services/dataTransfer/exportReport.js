@@ -1,3 +1,4 @@
+import { getPayrollMonth } from "../../utils/payrollPeriod";
 import { generateAllSchedules, getExtraAmount } from "../income";
 import { defaultSettings } from "../../config/income";
 import { applyHolidaysToExtras } from "../../utils/holidays";
@@ -30,7 +31,7 @@ export function reportSheets(backup, year, selectedMonth = null) {
   const extras = applyHolidaysToExtras(
     c.extras.map((r) => ({ ...r.data, id: r.id })),
     holidays,
-  ).filter((e) => e.datetime.startsWith(period));
+  ).filter((e) => getPayrollMonth(e).startsWith(period));
   const monthRows = Array.from({ length: selectedMonth ? 1 : 12 }, (_, i) => {
     const month = selectedMonth || `${year}-${String(i + 1).padStart(2, "0")}`;
     const items = [
@@ -38,7 +39,7 @@ export function reportSheets(backup, year, selectedMonth = null) {
         .filter((s) => s.date.startsWith(month))
         .map((s) => ({ amount: s.amount, status: s.status, hours: 2 })),
       ...extras
-        .filter((e) => e.datetime.startsWith(month))
+        .filter((e) => getPayrollMonth(e) === month)
         .map((e) => ({
           amount: getExtraAmount(e, settings),
           status: e.status,
@@ -92,7 +93,8 @@ export function reportSheets(backup, year, selectedMonth = null) {
       name: "Lịch phát sinh",
       rows: [
         [
-          "Ngày giờ",
+          "Ngày giờ thực dạy",
+          "Tháng ghi công",
           "Loại",
           "Lớp",
           "Cơ sở",
@@ -104,6 +106,7 @@ export function reportSheets(backup, year, selectedMonth = null) {
         ],
         ...extras.map((e) => [
           e.datetime,
+          getPayrollMonth(e),
           extraTypeLabel(e.type),
           extraTitle(e),
           e.campus,

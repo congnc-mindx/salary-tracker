@@ -61,6 +61,7 @@ export function extraSubtitle(item) {
 }
 
 export function validateTeachingExtra(values) {
+  if(values.payrollMonth && !/^\d{4}-(0[1-9]|1[0-2])$/.test(values.payrollMonth)) return "Tháng ghi công không hợp lệ.";
   if (!teachingTypes.some((item) => item.value === values.type)) {
     return "Loại lịch không hợp lệ.";
   }

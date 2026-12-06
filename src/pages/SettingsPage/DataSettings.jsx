@@ -1,3 +1,4 @@
+import SegmentedControl from "../../components/common/SegmentedControl";
 import MonthPicker from "../../components/common/MonthPicker";
 import {notify} from "../../components/common/feedback";
 import SharedSelect from "../../components/common/SharedSelect";
@@ -115,21 +116,14 @@ export default function DataSettings({ data }) {
             Tổng hợp tháng, từng buổi học, lịch phát sinh, lớp và ngày nghỉ. Tối
             đa 5 năm gần nhất.
           </p>
-          <div className="my-3 flex gap-2"><Button variant={periodMode==="month"?"primary":"secondary"} onClick={()=>setPeriodMode("month")}>Theo tháng</Button><Button variant={periodMode==="year"?"primary":"secondary"} onClick={()=>setPeriodMode("year")}>Theo năm</Button></div>
-          {periodMode==="month" ? <div className="mb-4"><MonthPicker value={month} onChange={setMonth}/></div> : <label className="my-4 block text-sm font-bold">
-            Năm dữ liệu
-            <SharedSelect
-              value={year}
-              onChange={(e) => setYear(Number(e.target.value))}
-              className="mt-2 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 dark:border-slate-700 dark:bg-slate-950"
-            >
-              {Array.from({ length: 5 }, (_, i) => currentYear - i).map((y) => (
-                <option key={y}>{y}</option>
-              ))}
-            </SharedSelect>
-          </label>}
+          <div className="my-4 space-y-3">
+            <SegmentedControl label="Phạm vi xuất Excel" value={periodMode} onChange={setPeriodMode} options={[{value:'month',label:'Tháng'},{value:'year',label:'Năm'}]}/>
+            <div className="space-y-2"><p className="text-sm font-bold">{periodMode==='month'?'Tháng dữ liệu':'Năm dữ liệu'}</p>
+            <div className="h-14">{periodMode==='month' ? <MonthPicker value={month} onChange={setMonth}/> : <SharedSelect value={year} onChange={e=>setYear(Number(e.target.value))} className="h-11 w-full rounded-xl border border-slate-300 bg-white px-3 dark:border-slate-700 dark:bg-slate-950">{Array.from({length:5},(_,i)=>currentYear-i).map(y=><option key={y}>{y}</option>)}</SharedSelect>}</div>
+            </div>
+          </div>
           <Button
-            className="mt-auto w-full"
+            variant="reviewSave" className="mt-auto w-full"
             onClick={() =>
               work(async () => {
                 const backup = await readBackup(data.userId);

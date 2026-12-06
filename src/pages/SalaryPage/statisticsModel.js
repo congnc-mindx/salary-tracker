@@ -53,7 +53,7 @@ export function buildStatistics(source, month, mode = "month") {
       ["confirmed", "planned"].includes(row.status) &&
       WORK_TYPES.some((type) => type.key === row.type),
   );
-  const rows = paid.filter((row) => row.date?.startsWith(mode === "year" ? month.slice(0, 4) + "-" : month));
+  const rows = paid.filter((row) => (row.payrollMonth || row.date)?.startsWith(mode === "year" ? month.slice(0, 4) + "-" : month));
   const types = WORK_TYPES.map((type) => ({
     ...type,
     ...summarizeRows(rows.filter((row) => row.type === type.key)),
@@ -96,7 +96,7 @@ export function buildStatistics(source, month, mode = "month") {
     }, new Map()).values()].map(group => ({ ...group, ...summarizeRows(group.rows) }))
       .sort((a,b) => b.total-a.total || a.title.localeCompare(b.title, "vi")),
     trend: (mode === "year" ? Array.from({ length: 12 }, (_, i) => month.slice(0, 4) + "-" + String(i + 1).padStart(2, "0")) : monthWindow(month)).map((key) => {
-      const monthRows = paid.filter((row) => row.date?.slice(0, 7) === key);
+      const monthRows = paid.filter((row) => (row.payrollMonth || row.date)?.slice(0, 7) === key);
       return {
         month: key,
         ...summarizeRows(monthRows),

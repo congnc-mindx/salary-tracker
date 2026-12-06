@@ -1,3 +1,4 @@
+import { getPayrollMonth } from "../utils/payrollPeriod";
 import useNow from "./useNow";
 import { useMemo } from "react";
 
@@ -54,8 +55,9 @@ export default function useIncomeSummary({
       item.date.startsWith(selectedMonth),
     );
 
-    const monthExtras = applyHolidaysToExtras(extras, holidays, now).filter((item) =>
-      dateFromDateTime(item.datetime).startsWith(selectedMonth),
+    const adjustedExtras = applyHolidaysToExtras(extras, holidays, now);
+    const monthExtras = adjustedExtras.filter((item) =>
+      getPayrollMonth(item) === selectedMonth,
     );
 
     let teacherBreakdown = 0;
@@ -197,7 +199,7 @@ export default function useIncomeSummary({
         type: "class",
       })),
 
-      ...monthExtras.map((item) => ({
+      ...adjustedExtras.filter(item => item.datetime.startsWith(selectedMonth)).map((item) => ({
         id: item.id,
         date: dateFromDateTime(item.datetime),
         time: timeFromDateTime(item.datetime),
@@ -218,6 +220,7 @@ export default function useIncomeSummary({
       monthSessions,
       monthSkipped,
       monthExtras,
+      adjustedExtras,
       expectedIncome,
       confirmedIncome,
       waitingIncome,

@@ -1,3 +1,4 @@
+import { getPayrollMonth } from "../../utils/payrollPeriod";
 import {confirmAction} from "../common/feedback";
 import TimeBadge from "../common/TimeBadge";
 import { getCourseTitle } from "../../utils/courseDisplay";
@@ -137,6 +138,7 @@ export default function ExtraList({
                   <p className="break-words text-base font-black text-brand-700 dark:text-brand-300">{displayTitle}</p>
                   <p className="mt-1 text-sm font-semibold">{formatDateTimeVN(item.datetime)}</p>
                   <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{getExtraHours(item)} giờ{item.studentCount != null ? ` · ${item.studentCount} học sinh` : ''}{item.note && <span> · {item.note}</span>}</p>
+                  {getPayrollMonth(item) !== item.datetime?.slice(0,7) && <p className="mt-1 text-xs font-semibold text-amber-700 dark:text-amber-300">Ghi công {getPayrollMonth(item).split("-").reverse().join("/")}</p>}
                   <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-2 dark:border-slate-700">
                     <strong className="text-brand-700 dark:text-brand-300">{amountText}</strong>
                     <StatusBadge status={item.status} autoCompleted={item.autoCompleted} />
@@ -161,6 +163,7 @@ export default function ExtraList({
 
                   <p className="whitespace-pre-wrap break-words text-sm leading-7 text-slate-600 dark:text-slate-300">
                     {extraSubtitle(item)}
+                    {` · Ghi công ${getPayrollMonth(item).split("-").reverse().join("/")}`}
                   </p>
 
                   <p className="text-xl font-black text-brand-700 dark:text-brand-400">

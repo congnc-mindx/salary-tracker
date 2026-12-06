@@ -1,3 +1,5 @@
+import MonthPicker from "../common/MonthPicker";
+import { getPayrollMonth } from "../../utils/payrollPeriod";
 import CampusSelect from "../common/CampusSelect";
 import { useRef, useState } from "react";
 import { Save } from "lucide-react";
@@ -54,6 +56,8 @@ export default function MakeupModal({
     String(extra?.studentCount ?? 1),
   );
 
+  const [separatePayroll, setSeparatePayroll] = useState(Boolean(extra?.payrollMonth && extra.payrollMonth !== extra.datetime?.slice(0,7)));
+  const [payrollMonth, setPayrollMonth] = useState(() => extra ? getPayrollMonth(extra) : todayISO().slice(0,7));
   const [note, setNote] = useState(extra?.note ?? "");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -150,6 +154,11 @@ export default function MakeupModal({
       return;
     }
 
+    if (separatePayroll && !/^\d{4}-(0[1-9]|1[0-2])$/.test(payrollMonth)) {
+      setError("Bạn hãy chọn tháng ghi công hợp lệ.");
+      return;
+    }
+
     busyRef.current = true;
     setSaving(true);
 
@@ -160,6 +169,7 @@ export default function MakeupModal({
           classCode: code,
           campus,
           datetime: `${date}T${startTime}`,
+          payrollMonth: separatePayroll ? payrollMonth : date.slice(0,7),
           hours: parsedHours,
           studentCount: parsedStudentCount,
           status: extra?.status ?? getDefaultStatusByDate(date),
@@ -245,6 +255,10 @@ export default function MakeupModal({
           </p>
         )}
 
+        <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-700">
+          <label className="flex items-center gap-2 text-sm font-bold"><input type="checkbox" checked={separatePayroll} onChange={e=>{setSeparatePayroll(e.target.checked);if(e.target.checked)setPayrollMonth(date.slice(0,7));}}/>Ghi công vào tháng khác</label>
+          {separatePayroll && <div className="mt-3"><MonthPicker value={payrollMonth} onChange={setPayrollMonth}/><p className="mt-2 text-xs text-slate-500">Giữ ngày thực dạy trên lịch; tính tiền công vào tháng đã chọn.</p></div>}
+        </div>
         <Field
           label="Ghi chú"
           value={note}

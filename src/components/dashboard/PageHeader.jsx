@@ -1,3 +1,4 @@
+import RelativeWeekBadge from "../common/RelativeWeekBadge";
 import { useState } from "react";
 import { Bell, LoaderCircle, LogOut, Moon, Plus, Sun } from "lucide-react";
 import MonthSwitcher from "../MonthSwitcher/MonthSwitcher";
@@ -243,6 +244,7 @@ export default function PageHeader({
                     }}
                     className="w-full rounded-2xl border border-slate-200 bg-white p-4 text-left transition-colors hover:border-brand-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-brand-500"
                   >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                     <span
                       className={`inline-flex rounded-lg px-2.5 py-1 text-xs font-bold ${
                         milestoneColors[item.sessionNo] ||
@@ -251,6 +253,8 @@ export default function PageHeader({
                     >
                       Buổi {item.sessionNo}
                     </span>
+                    <RelativeWeekBadge date={item.date}/>
+                    </div>
 
                     <p className="mt-2 font-bold">{item.title}</p>
 

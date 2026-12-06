@@ -1,0 +1,3 @@
+export default function SegmentedControl({value,onChange,options,label}) {
+ return <div role="group" aria-label={label} className="inline-flex max-w-full rounded-xl border border-slate-200 bg-slate-100 p-1 dark:border-slate-700 dark:bg-slate-950">{options.map(o=><button key={o.value} type="button" aria-pressed={value===o.value} onClick={()=>onChange(o.value)} className={`min-h-9 rounded-lg px-3 py-2 text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-brand-500 ${value===o.value?'bg-brand-600 text-white shadow-sm':'text-slate-500 hover:bg-slate-200 dark:text-slate-400 dark:hover:bg-slate-800'}`}>{o.label}</button>)}</div>;
+}

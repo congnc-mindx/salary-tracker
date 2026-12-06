@@ -19,7 +19,7 @@ test("Open from lesson start, not before it", () => {
   assert.equal(buildPendingReviews([course], [s], now(1, 18)).length, 0);
   assert.equal(buildPendingReviews([course], [s], now(1, 21)).length, 1);
 });
-test("Keep all unfinished tasks across later lessons and dates", () => {
+test("Hide unfinished tasks older than seven days", () => {
   const ss = [
     session(1, "2026-10-01"),
     session(2, "2026-10-08"),
@@ -27,11 +27,11 @@ test("Keep all unfinished tasks across later lessons and dates", () => {
   ];
   assert.deepEqual(
     buildPendingReviews([course], ss, now(29)).map((x) => x.session.sessionNo),
-    [1, 2],
+    [],
   );
 });
 test("Save does not complete; checkbox hides only marked lesson; undo restores", () => {
-  const ss = [session(1, "2026-10-01"), session(2, "2026-10-08")];
+  const ss = [session(1, "2026-10-24"), session(2, "2026-10-25")];
   const c = {
     ...course,
     sessionReviews: { 1: { content: "Saved", status: "draft" } },
@@ -59,7 +59,7 @@ test("Postponed final date does not hide course early; configurable total", () =
   assert.equal(
     buildPendingReviews(
       [course],
-      [session(1, "2026-10-01"), session(14, "2026-11-05")],
+      [session(1, "2026-10-24"), session(14, "2026-11-05")],
       now(29),
     ).length,
     1,
@@ -78,7 +78,7 @@ test("Skip cancelled, leave, covered lessons and respect legacy sent flags", () 
     session(1, "2026-10-01", "cancelled"),
     session(2, "2026-10-08", "covered"),
     session(3, "2026-10-15", "leave"),
-    session(4, "2026-10-22"),
+    session(4, "2026-10-23"),
   ];
   assert.equal(
     buildPendingReviews(
