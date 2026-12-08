@@ -1,3 +1,5 @@
+import SettingsCard, { SETTINGS_PREVIEW_LIMIT, settingsListClass, settingsMoreClass } from "./SettingsCard";
+import ModalShell from "../../components/common/ModalShell";
 import SalaryRateModal from "../../components/modals/SalaryRateModal";
 import { Pencil, Trash2 } from "lucide-react";
 import SectionTabs from "../../components/common/SectionTabs";
@@ -7,10 +9,6 @@ import CampusEditor from "./CampusEditor";
 import { useState } from "react";
 import DataSettings from "./DataSettings";
 import { money } from "../../utils/displayFormat";
-
-const cardClass =
-  "rounded-3xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm " +
-  "dark:border-slate-700 dark:bg-slate-900";
 
 export default function SettingsPage({
   data,
@@ -22,6 +20,7 @@ export default function SettingsPage({
   onPurgeCancelledExtras,
 }) {
   const [tab, setTab] = useState("income");
+  const [showAllRates, setShowAllRates] = useState(false);
   const [editingRate, setEditingRate] = useState(null);
   const [deletingRate, setDeletingRate] = useState(false);
   const [rateError, setRateError] = useState("");
@@ -48,18 +47,31 @@ export default function SettingsPage({
     maximumFractionDigits: 2,
   }).format(settings.makeUpRatio * 2 * 100);
 
+  const sortedRates = [...settings.salaryHistory].sort((a, b) => b.effectiveDate.localeCompare(a.effectiveDate));
+  const renderRates = (items) => <div className="divide-y divide-slate-200 dark:divide-slate-700">{items.map((rate) => (
+                  <div key={rate.id || rate.effectiveDate} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 min-h-20 py-3">
+                    <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1">
+                      <p className="text-sm font-semibold text-slate-500 dark:text-slate-400">Từ {rate.effectiveDate.split("-").reverse().join("/")}</p>
+                      <p className="whitespace-nowrap font-bold tabular-nums">{money(rate.teacherRatePerSession)}<span className="text-sm font-normal text-slate-500 dark:text-slate-400"> / ca</span></p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button type="button" disabled={deletingRate || data.saving} onClick={() => {setRateError(""); setEditingRate(rate);}} aria-label={`Sửa mốc lương ${rate.effectiveDate}`} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-brand-50 px-3 text-sm font-bold text-brand-700 hover:bg-brand-100 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-brand-500 dark:bg-brand-950 dark:text-brand-300 dark:hover:bg-brand-900"><Pencil size={16} />Sửa</button>
+                      <button type="button" disabled={settings.salaryHistory.length <= 1 || deletingRate || data.saving} title={settings.salaryHistory.length <= 1 ? "Cần giữ ít nhất một mốc lương" : "Xóa mốc lương"} onClick={() => removeRate(rate)} aria-label={`Xóa mốc lương ${rate.effectiveDate}`} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-red-50 px-3 text-sm font-bold text-red-700 hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-red-500 dark:bg-red-950 dark:text-red-300 dark:hover:bg-red-900"><Trash2 size={16} />Xóa</button>
+                    </div>
+                  </div>
+                ))}</div>;
+
   return (
-    <section className="space-y-3">
+    <section className="space-y-4">
       <div className="mb-5"><SectionTabs label="Nhóm cài đặt" value={tab} onChange={setTab} options={[{value:'income',label:'Thu nhập',description:'Mức lương và cơ sở giảng dạy'},{value:'subjects',label:'Bộ môn',description:'Quản lý bộ môn và học phần'},{value:'data',label:'Dữ liệu',description:'Xuất Excel, sao lưu và khôi phục'}]}/></div>
       {tab === "subjects" && <SubjectSettings settings={settings} onSave={data.saveSubjectGroup}/>}
       {tab === "data" && <DataSettings data={data} />}
       {tab === "income" && (
         <>
           <div className="grid items-stretch gap-4 md:grid-cols-2">
-            <section className={cardClass}>
-              <h2 className="text-lg font-black">Mức lương hiện tại</h2>
+            <SettingsCard title="Mức lương hiện tại">
 
-              <div className="mt-3 rounded-2xl bg-slate-100 p-4 dark:bg-slate-800">
+              <div className="rounded-2xl bg-slate-100 p-4 dark:bg-slate-800">
                 <p className="text-2xl font-black tracking-tight text-brand-700 dark:text-brand-400">
                   {money(currentTeacherRate)}
                   <span className="ml-1 text-sm font-semibold text-slate-500 dark:text-slate-400">
@@ -79,12 +91,11 @@ export default function SettingsPage({
               >
                 Cập nhật mức lương
               </button>
-            </section>
+            </SettingsCard>
 
-            <section className={cardClass}>
-              <h2 className="text-lg font-black">Quy tắc tính</h2>
+            <SettingsCard title="Quy tắc tính">
 
-              <dl className="mt-3 divide-y divide-slate-100 dark:divide-slate-800">
+              <dl className="divide-y divide-slate-100 dark:divide-slate-800">
                 <SettingRule
                   label="Dạy bù"
                   value={`${makeupHourlyPercent}% lương một giờ dạy`}
@@ -109,38 +120,24 @@ export default function SettingsPage({
                   )} × số học sinh`}
                 />
               </dl>
-            </section>
+            </SettingsCard>
           </div>
 
           <div className="grid items-stretch gap-4 md:grid-cols-2">
           <CampusEditor campuses={data.campuses} onSave={data.editCampus} openAdd={openCampus} />
-          <section className={cardClass}>
-            <h2 className="text-lg font-black">Lịch sử mức lương</h2>
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-              Mỗi buổi học dùng mức lương có hiệu lực vào ngày dạy.
-            </p>
-            <div className="mt-4 divide-y divide-slate-200 dark:divide-slate-700">
-              {[...settings.salaryHistory]
-                .sort((a, b) => b.effectiveDate.localeCompare(a.effectiveDate))
-                .map((rate) => (
-                  <div key={rate.id || rate.effectiveDate} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 py-4">
-                    <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1">
-                      <p className="text-sm font-semibold text-slate-500 dark:text-slate-400">Từ {rate.effectiveDate.split("-").reverse().join("/")}</p>
-                      <p className="whitespace-nowrap font-bold tabular-nums">{money(rate.teacherRatePerSession)}<span className="text-sm font-normal text-slate-500 dark:text-slate-400"> / ca</span></p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <button type="button" disabled={deletingRate || data.saving} onClick={() => {setRateError(""); setEditingRate(rate);}} aria-label={`Sửa mốc lương ${rate.effectiveDate}`} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-brand-50 px-3 text-sm font-bold text-brand-700 hover:bg-brand-100 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-brand-500 dark:bg-brand-950 dark:text-brand-300 dark:hover:bg-brand-900"><Pencil size={16} />Sửa</button>
-                      <button type="button" disabled={settings.salaryHistory.length <= 1 || deletingRate || data.saving} title={settings.salaryHistory.length <= 1 ? "Cần giữ ít nhất một mốc lương" : "Xóa mốc lương"} onClick={() => removeRate(rate)} aria-label={`Xóa mốc lương ${rate.effectiveDate}`} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-red-50 px-3 text-sm font-bold text-red-700 hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-red-500 dark:bg-red-950 dark:text-red-300 dark:hover:bg-red-900"><Trash2 size={16} />Xóa</button>
-                    </div>
-                  </div>
-                ))}
-            </div>
+          <SettingsCard title="Lịch sử mức lương" description="Áp dụng theo ngày dạy của từng buổi."
+            footer={sortedRates.length > SETTINGS_PREVIEW_LIMIT ? <button type="button" className={settingsMoreClass} onClick={() => setShowAllRates(true)}>Xem tất cả ({sortedRates.length})</button> : <span className="text-xs text-slate-500">{sortedRates.length} mốc lương</span>}>
+            <div className={settingsListClass}>{renderRates(sortedRates.slice(0, SETTINGS_PREVIEW_LIMIT))}</div>
             {rateError && <p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-300">{rateError}</p>}
-          </section>
+          </SettingsCard>
           </div>
         </>
       )}
 
+      {showAllRates && <ModalShell title="Lịch sử mức lương" onClose={() => setShowAllRates(false)}>
+        {renderRates(sortedRates)}
+        {rateError && <p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-300">{rateError}</p>}
+      </ModalShell>}
       {editingRate && <SalaryRateModal initialRate={editingRate} onClose={() => setEditingRate(null)} onSave={async (rate, date) => {
         const saved = await data.editSalaryRate(editingRate, rate, date);
         if (saved === true) setEditingRate(null);
