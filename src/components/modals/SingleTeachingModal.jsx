@@ -137,8 +137,8 @@ export default function SingleTeachingModal({
                 value={trialMode}
                 onChange={setTrialMode}
                 options={[
-                  { value: "ONL", label: "Online" },
                   { value: "OFF", label: "Offline" },
+                  { value: "ONL", label: "Online" },
                 ]}
               />
 
@@ -174,8 +174,8 @@ export default function SingleTeachingModal({
             <Field
               label="Số giờ"
               type="number"
-              min={0.5}
-              step={0.5}
+              min={1}
+              step={1}
               value={hours}
               onChange={setHours}
               placeholder="VD: 1"

@@ -124,9 +124,9 @@ export default function SettingsPage({
                 .sort((a, b) => b.effectiveDate.localeCompare(a.effectiveDate))
                 .map((rate) => (
                   <div key={rate.id || rate.effectiveDate} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 py-4">
-                    <div className="min-w-0">
+                    <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1">
                       <p className="text-sm font-semibold text-slate-500 dark:text-slate-400">Từ {rate.effectiveDate.split("-").reverse().join("/")}</p>
-                      <p className="mt-1 font-bold tabular-nums">{money(rate.teacherRatePerSession)}<span className="text-sm font-normal text-slate-500 dark:text-slate-400"> / ca</span></p>
+                      <p className="whitespace-nowrap font-bold tabular-nums">{money(rate.teacherRatePerSession)}<span className="text-sm font-normal text-slate-500 dark:text-slate-400"> / ca</span></p>
                     </div>
                     <div className="flex items-center gap-2">
                       <button type="button" disabled={deletingRate || data.saving} onClick={() => {setRateError(""); setEditingRate(rate);}} aria-label={`Sửa mốc lương ${rate.effectiveDate}`} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-brand-50 px-3 text-sm font-bold text-brand-700 hover:bg-brand-100 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-brand-500 dark:bg-brand-950 dark:text-brand-300 dark:hover:bg-brand-900"><Pencil size={16} />Sửa</button>

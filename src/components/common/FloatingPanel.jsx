@@ -8,6 +8,7 @@ export default function FloatingPanel({
   id,
   label = "Lựa chọn",
   preferredWidth,
+  heightLimit = 420,
 }) {
   const panelRef = useRef(null);
   const closeRef = useRef(onClose);
@@ -52,11 +53,11 @@ export default function FloatingPanel({
       const spaceBelow = Math.max(0, bottomEdge - rect.bottom - gap);
       const spaceAbove = Math.max(0, rect.top - topEdge - gap);
 
-      const desiredHeight = Math.min(panel.scrollHeight, 420);
+      const desiredHeight = Math.min(panel.scrollHeight, heightLimit);
 
       const openAbove = spaceBelow < desiredHeight && spaceAbove > spaceBelow;
 
-      const maxHeight = Math.min(420, openAbove ? spaceAbove : spaceBelow);
+      const maxHeight = Math.min(heightLimit, openAbove ? spaceAbove : spaceBelow);
 
       const actualHeight = Math.min(desiredHeight, maxHeight);
 
@@ -110,6 +111,7 @@ export default function FloatingPanel({
         panel.querySelector("button:not(:disabled)");
 
       target?.focus({ preventScroll: true });
+      if (target) panel.scrollTop = Math.max(0, target.offsetTop - panel.clientHeight / 2 + target.offsetHeight / 2);
     });
 
     return () => {
@@ -125,7 +127,7 @@ export default function FloatingPanel({
       document.removeEventListener("pointerdown", dismissOutside);
       document.removeEventListener("focusin", dismissOutside);
     };
-  }, [anchorRef, preferredWidth]);
+  }, [anchorRef, preferredWidth, heightLimit]);
 
   return createPortal(
     <div
@@ -148,7 +150,7 @@ export default function FloatingPanel({
         left: position?.left ?? 0,
         top: position?.top ?? 0,
         width: position?.width ?? anchorRef.current?.offsetWidth ?? 280,
-        maxHeight: position?.maxHeight ?? 420,
+        maxHeight: position?.maxHeight ?? heightLimit,
         visibility: position ? "visible" : "hidden",
         zIndex: 100,
       }}

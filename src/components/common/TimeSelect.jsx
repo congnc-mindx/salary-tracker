@@ -19,6 +19,7 @@ export default function TimeSelect({
 
   return (
     <SelectField
+      visibleOptions={5}
       label={label}
       value={value}
       onChange={onChange}

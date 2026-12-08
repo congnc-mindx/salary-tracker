@@ -18,7 +18,7 @@ export default function ExtraWorkModal({ type, settings, onClose, onSave }) {
   const [datetime, setDatetime] = useState(datetimeNowLocal());
   const [hours, setHours] = useState("1");
   const [studentCount, setStudentCount] = useState("1");
-  const [trialMode, setTrialMode] = useState("ONL");
+  const [trialMode, setTrialMode] = useState("OFF");
   const [campus, setCampus] = useState("Oceanpark");
   const status = getDefaultStatusByDate(dateFromDateTime(datetime));
   const [note, setNote] = useState("");
@@ -98,8 +98,8 @@ export default function ExtraWorkModal({ type, settings, onClose, onSave }) {
               value={trialMode}
               onChange={(value) => setTrialMode(value)}
               options={[
-                { label: "Online", value: "ONL" },
                 { label: "Offline", value: "OFF" },
+                { label: "Online", value: "ONL" },
               ]}
             />
             <Field label="Cơ sở" value={campus} onChange={setCampus} />

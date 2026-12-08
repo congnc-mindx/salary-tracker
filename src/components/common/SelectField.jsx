@@ -6,6 +6,7 @@ import FloatingPanel from "./FloatingPanel";
 export default function SelectField({
   label,
   optionHint,
+  visibleOptions,
   ariaLabel,
   value,
   onChange,
@@ -119,6 +120,7 @@ export default function SelectField({
           anchorRef={triggerRef}
           onClose={() => setOpen(false)}
           label={label}
+          heightLimit={visibleOptions ? visibleOptions * 44 + (visibleOptions - 1) * 4 + 18 : undefined}
         >
           {optionHint && <p className="px-3 py-2 text-xs text-slate-500 dark:text-slate-400">{optionHint}</p>}
           <div onKeyDown={navigate} className="space-y-1">
@@ -133,7 +135,7 @@ export default function SelectField({
                   disabled={option.disabled}
                   aria-pressed={active}
                   onClick={() => select(option)}
-                  className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:cursor-not-allowed disabled:opacity-40 ${
+                  className={`${visibleOptions ? "h-11" : ""} flex min-h-11 w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:cursor-not-allowed disabled:opacity-40 ${
                     active
                       ? "bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300"
                       : "text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
