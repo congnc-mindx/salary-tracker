@@ -1,3 +1,4 @@
+import { changeSalaryHistory } from "../utils/salaryHistory";
 import { expiredReviewPatch } from "../pages/ReviewsPage/reviewRetention";
 import { configureCampusCodes, getCampusCode, getCampusPayrollCodes, normalizeSearch } from "../utils/courseDisplay";
 import { restoreBackup } from "../services/dataTransfer/backupService";
@@ -317,31 +318,32 @@ export default function useIncomeData(userId) {
     );
   }
 
-  function addSalaryRate(rate, effectiveDate) {
+  function saveSalaryHistory(change) {
     return perform(async (db) => {
       const reference = record(db, "settings", "income");
-
-      const salaryRate = {
-        id: uid(),
-        effectiveDate,
-        teacherRatePerSession: rate,
-      };
-
       await runTransaction(db, async (transaction) => {
         const snapshot = await transaction.get(reference);
-
         const current = snapshot.exists()
           ? { ...defaultSettings, ...snapshot.data() }
           : defaultSettings;
-
         transaction.set(reference, {
           ...current,
-          salaryHistory: [...current.salaryHistory, salaryRate].sort((a, b) =>
-            a.effectiveDate.localeCompare(b.effectiveDate),
-          ),
+          salaryHistory: changeSalaryHistory(current.salaryHistory, change),
         });
       });
     });
+  }
+
+  function addSalaryRate(rate, effectiveDate) {
+    return saveSalaryHistory({ next: { id: uid(), effectiveDate, teacherRatePerSession: rate } });
+  }
+
+  function editSalaryRate(previous, rate, effectiveDate) {
+    return saveSalaryHistory({ previous, next: { id: previous.id || uid(), effectiveDate, teacherRatePerSession: rate } });
+  }
+
+  function deleteSalaryRate(previous) {
+    return saveSalaryHistory({ previous });
   }
 
   function saveSubjectGroup(group, expectedUpdatedAt = 0) {
@@ -630,6 +632,8 @@ export default function useIncomeData(userId) {
     updateExtraStatus,
     updateSessionStatus,
     addSalaryRate,
+    editSalaryRate,
+    deleteSalaryRate,
     importLocalData,
     campuses,
     addCampus,
