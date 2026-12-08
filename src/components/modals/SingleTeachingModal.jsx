@@ -1,3 +1,4 @@
+import { defaultTeachingTime, teachingTimeOptions, timeAfterCodeChange } from "../../utils/teachingTime";
 import CampusSelect from "../common/CampusSelect";
 import { useRef, useState } from "react";
 import { Save } from "lucide-react";
@@ -44,7 +45,7 @@ export default function SingleTeachingModal({
     () => extra?.datetime?.slice(0, 10) || todayISO(),
   );
   const [startTime, setStartTime] = useState(
-    extra?.datetime?.slice(11, 16) || "",
+    extra?.datetime?.slice(11, 16) || (trial ? "" : defaultTeachingTime(date)),
   );
 
   const [hours, setHours] = useState(String(extra?.hours ?? 1));
@@ -65,7 +66,7 @@ export default function SingleTeachingModal({
   // Cho phép giữ giờ của bản ghi cũ nếu không thuộc các mốc mới.
   const oldTime = extra?.datetime?.slice(11, 16);
 
-  const options =
+  const trialOptions =
     oldTime && !times.some((item) => item.value === oldTime)
       ? [
           ...times,
@@ -75,6 +76,16 @@ export default function SingleTeachingModal({
           },
         ]
       : times;
+
+  const options = trial ? trialOptions : teachingTimeOptions(classCode, extra && date === extra.datetime.slice(0, 10) && classCode === extra.classCode ? oldTime : "");
+  function changeDate(value) {
+    setDate(value);
+    if (!trial) setStartTime(defaultTeachingTime(value));
+  }
+  function changeCode(value) {
+    setClassCode(value);
+    if (!trial) setStartTime(timeAfterCodeChange(value, startTime, date));
+  }
 
   const values = {
     type,
@@ -99,6 +110,7 @@ export default function SingleTeachingModal({
 
     const message =
       validation ||
+      (!options.some(item => item.value === startTime) ? "Bạn hãy chọn giờ bắt đầu trong danh sách." : "") ||
       (!online && !availableCampuses.includes(campus)
         ? "Bạn hãy chọn cơ sở trong danh sách."
         : "");
@@ -142,7 +154,7 @@ export default function SingleTeachingModal({
                 ]}
               />
 
-              <DatePicker label="Ngày dạy" value={date} onChange={setDate} />
+              <DatePicker label="Ngày dạy" value={date} onChange={changeDate} />
             </div>
 
 
@@ -153,14 +165,14 @@ export default function SingleTeachingModal({
               <Field
                 label="Mã lớp"
                 value={classCode}
-                onChange={setClassCode}
+                onChange={changeCode}
                 placeholder="VD: SA55"
               />
 
               <CampusSelect campuses={availableCampuses} date={date} value={campus} onChange={setCampus}/>
             </div>
 
-            <DatePicker label="Ngày dạy" value={date} onChange={setDate} />
+            <DatePicker label="Ngày dạy" value={date} onChange={changeDate} />
           </>
         )}
 

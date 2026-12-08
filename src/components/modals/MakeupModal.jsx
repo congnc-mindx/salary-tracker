@@ -7,7 +7,7 @@ import Field from "../common/Field";
 import DatePicker from "../common/DatePicker";
 import TimeSelect from "../common/TimeSelect";
 
-import { todayISO, parseDate, toISO, addHoursToTime } from "../../utils/date";
+import { todayISO, parseDate, toISO } from "../../utils/date";
 
 import { mergeCampuses } from "../../utils/campuses";
 import { money } from "../../utils/displayFormat";
@@ -92,17 +92,6 @@ export default function MakeupModal({
   const showEstimate = validDate && validHours;
 
   const estimate = showEstimate ? getExtraAmount(preview, settings) : 0;
-
-  let endTime = "";
-  let endsNextDay = false;
-
-  if (validTime && validHours) {
-    const [hour, minute] = startTime.split(":").map(Number);
-
-    endTime = addHoursToTime(startTime, parsedHours);
-
-    endsNextDay = hour * 60 + minute + parsedHours * 60 >= 1440;
-  }
 
   function change(setter) {
     return (value) => {
@@ -236,15 +225,6 @@ export default function MakeupModal({
             required
           />
         </div>
-
-        {validTime && validHours && (
-          <p className="text-sm font-semibold text-slate-500 dark:text-slate-400">
-            Ca dạy bù: {startTime} – {endTime}
-            {endsNextDay ? " ngày kế tiếp" : ""}
-            {" · "}
-            {parsedHours} giờ
-          </p>
-        )}
 
         <Field
           label="Ghi chú"

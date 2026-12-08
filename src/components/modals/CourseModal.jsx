@@ -1,3 +1,4 @@
+import { defaultTeachingTime, teachingTimeOptions, timeAfterCodeChange } from "../../utils/teachingTime";
 import CampusSelect from "../common/CampusSelect";
 import { useSubjectCatalog } from "../../pages/ReviewsPage/SubjectCatalogContext";
 import { subjectLabel } from "../../pages/ReviewsPage/subjectCatalog";
@@ -24,15 +25,6 @@ const weekdayNames = [
   "Thứ 6",
   "Thứ 7",
 ];
-
-const timeOptions = Array.from({ length: 29 }, (_, index) => {
-  const totalMinutes = 8 * 60 + index * 30;
-  const hour = String(Math.floor(totalMinutes / 60)).padStart(2, "0");
-  const minute = String(totalMinutes % 60).padStart(2, "0");
-  const time = `${hour}:${minute}`;
-
-  return { label: time, value: time };
-});
 
 function getMinimumStartDate() {
   const today = parseDate(todayISO());
@@ -85,13 +77,16 @@ export default function CourseModal({
   const availableCampuses = mergeCampuses([course?.campus], campuses);
   const [startDate, setStartDate] = useState(course?.startDate || todayISO());
 
-  const [startTime, setStartTime] = useState(() => {
-    const initialTime = course?.startTime || "19:00";
-
-    return timeOptions.some((item) => item.value === initialTime)
-      ? initialTime
-      : "";
-  });
+  const [startTime, setStartTime] = useState(course?.startTime || defaultTeachingTime(startDate));
+  const timeOptions = teachingTimeOptions(code, course && startDate === course.startDate && code === course.code ? course.startTime : "");
+  function changeDate(value) {
+    setStartDate(value);
+    setStartTime(defaultTeachingTime(value));
+  }
+  function changeCode(value) {
+    setCode(value);
+    setStartTime(timeAfterCodeChange(value, startTime, startDate));
+  }
 
   const [error, setError] = useState("");
 
@@ -143,7 +138,7 @@ export default function CourseModal({
     }
 
     if (!timeOptions.some((item) => item.value === startTime)) {
-      setError("Bạn hãy chọn giờ từ 08:00 đến 22:00, theo bước 30 phút.");
+      setError("Bạn hãy chọn giờ bắt đầu trong danh sách.");
       return;
     }
 
@@ -183,7 +178,7 @@ export default function CourseModal({
           <Field
             label="Mã lớp"
             value={code}
-            onChange={setCode}
+            onChange={changeCode}
             placeholder="VD: SA55"
             required
           />
@@ -206,7 +201,7 @@ export default function CourseModal({
         <DatePicker
           label="Ngày khai giảng"
           value={startDate}
-          onChange={setStartDate}
+          onChange={changeDate}
           min={keepingOldDate ? startDate : minStartDate}
           max={maxStartDate}
         />

@@ -1,3 +1,4 @@
+import { defaultTeachingTime, teachingTimeOptions, timeAfterCodeChange } from "../../utils/teachingTime";
 import CampusSelect from "../common/CampusSelect";
 import { useRef, useState } from "react";
 import { Save } from "lucide-react";
@@ -17,14 +18,6 @@ import { mergeCampuses } from "../../utils/campuses";
 import { money } from "../../utils/displayFormat";
 import { validateTeachingExtra } from "../../utils/extra";
 import { getDefaultStatusByDate, getExtraAmount } from "../../services/income";
-
-const timeOptions = Array.from({ length: 29 }, (_, index) => {
-  const minutes = 8 * 60 + index * 30;
-
-  return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(
-    minutes % 60,
-  ).padStart(2, "0")}`;
-});
 
 function shiftMonth(date, amount) {
   const next = new Date(date);
@@ -58,7 +51,7 @@ export default function JudgeModal({
   const [classCode, setClassCode] = useState(extra?.classCode ?? "");
   const [campus, setCampus] = useState(extra?.campus ?? "");
   const [date, setDate] = useState(initialDate || todayISO());
-  const [startTime, setStartTime] = useState(initialTime);
+  const [startTime, setStartTime] = useState(initialTime || defaultTeachingTime(initialDate || todayISO()));
   const [note, setNote] = useState(extra?.note ?? "");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -67,10 +60,15 @@ export default function JudgeModal({
 
   const availableCampuses = mergeCampuses([...campuses, extra?.campus ?? ""]);
 
-  const availableTimes =
-    initialTime && !timeOptions.includes(initialTime)
-      ? [...timeOptions, initialTime].sort()
-      : timeOptions;
+  const availableTimes = teachingTimeOptions(classCode, extra && date === initialDate && classCode === extra.classCode ? initialTime : "");
+  function changeDate(value) {
+    setDate(value);
+    setStartTime(defaultTeachingTime(value));
+  }
+  function changeCode(value) {
+    setClassCode(value);
+    setStartTime(timeAfterCodeChange(value, startTime, date));
+  }
 
   const minDate = shiftMonth(new Date(), -1);
   const maxDate = shiftMonth(new Date(), 1);
@@ -131,7 +129,7 @@ export default function JudgeModal({
       return;
     }
 
-    if (!availableTimes.includes(startTime)) {
+    if (!availableTimes.some(item => item.value === startTime)) {
       setError("Bạn hãy chọn giờ bắt đầu hợp lệ.");
       return;
     }
@@ -165,7 +163,7 @@ export default function JudgeModal({
           <Field
             label="Mã lớp"
             value={classCode}
-            onChange={setClassCode}
+            onChange={changeCode}
             placeholder="VD: GA71"
           />
 
@@ -181,7 +179,7 @@ export default function JudgeModal({
         <DatePicker
           label="Ngày chấm"
           value={date}
-          onChange={setDate}
+          onChange={changeDate}
           min={pickerMin}
           max={pickerMax}
         />
