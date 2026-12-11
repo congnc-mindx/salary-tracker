@@ -14,6 +14,7 @@ export default function ModalShell({
   footer,
   toolbar,
   wide = false,
+  maxWidth,
 }) {
   const titleId = useId();
   const panelRef = useRef(null);
@@ -113,7 +114,7 @@ export default function ModalShell({
         tabIndex={-1}
         className={
           "flex max-h-[calc(100dvh-1.5rem)] w-full flex-col overflow-hidden rounded-3xl bg-[#f5f8fc] text-slate-950 shadow-2xl sm:max-h-[calc(100dvh-2.5rem)] dark:bg-slate-900 dark:text-slate-100 " +
-          (wide ? "max-w-6xl" : "max-w-xl")
+          (maxWidth || (wide ? "max-w-6xl" : "max-w-xl"))
         }
       >
         <header className="flex flex-wrap shrink-0 items-start justify-between gap-4 px-5 pb-4 pt-5">

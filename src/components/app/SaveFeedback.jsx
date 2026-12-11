@@ -1,12 +1,14 @@
+import { X, AlertCircle } from "lucide-react";
 export default function SaveFeedback({ error, saving, onDismiss }) {
   return (
     <>
       {error && (
         <div
           role="alert"
-          className="fixed inset-x-3 top-3 z-[70] mx-auto flex max-w-xl items-start justify-between gap-4 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800 shadow-lg dark:border-red-900 dark:bg-red-950 dark:text-red-200"
+          className="fixed bottom-4 right-4 left-4 sm:left-auto z-[70] flex sm:w-96 max-w-full items-start justify-between gap-4 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800 shadow-lg dark:border-red-900 dark:bg-red-950 dark:text-red-200"
         >
-          <p className="min-w-0 break-words">{error}</p>
+          <AlertCircle size={20} className="shrink-0"/>
+          <p className="min-w-0 flex-1 break-words leading-relaxed">{error}</p>
 
           <button
             type="button"
@@ -14,7 +16,7 @@ export default function SaveFeedback({ error, saving, onDismiss }) {
             aria-label="Đóng thông báo lỗi"
             className="shrink-0 font-bold"
           >
-            Đóng
+            <X size={18}/>
           </button>
         </div>
       )}

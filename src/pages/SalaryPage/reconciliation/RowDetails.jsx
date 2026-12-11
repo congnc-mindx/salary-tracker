@@ -30,9 +30,12 @@ export default function RowDetails({
   const minMonth = `${year}-01` < "2023-03" ? "2023-03" : `${year}-01`;
   const maxMonth = `${year}-12`;
   const fields = [
-    ["Ngày / giờ", (x) => `${x.date} ${x.time}`],
+    ["Mã lớp", (x) => x.classKey || x.title || "Trải nghiệm"],
+    ["Cơ sở", (x) => x.campus || x.centre],
+    ["Ngày / giờ", (x) => `${x.date.split("-").reverse().join("/")} · ${x.time}`],
     ["Loại", (x) => x.type === "trial" && x.trialMode ? `Trải nghiệm ${x.trialMode === "ONL" ? "online" : "offline"}` : TYPES[x.type]],
-    ["Thời lượng · Học sinh", (x) => `${x.hours} giờ · ${x.students ?? "Chưa lưu"} HS`],
+    ["Thời lượng", (x) => `${x.hours} giờ`],
+    ...(["makeup", "trial"].includes(r.type) ? [["Học sinh", (x) => x.students == null ? "Chưa lưu" : `${x.students} HS`]] : []),
     ["Tổng tiền", (x) => money(x.total)],
     ["Trạng thái", (x) => ({confirmed:"Đã xác nhận",planned:"Dự kiến",CHECKED:"Đã kiểm tra"}[x.status] || x.status)],
   ];
@@ -44,9 +47,10 @@ export default function RowDetails({
     <ModalShell
       busy={busy}
       title={<span className="flex flex-wrap items-center gap-3"><span>{r.rawClass || r.title || `${r.campus} · ${TYPES[r.type]}`}</span><span title={item.issues.join(" · ")} className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-800 dark:bg-amber-950 dark:text-amber-200">{GROUPS[item.group]}</span></span>}
-      headerRight={<div className="min-w-48"><p className="mb-1 text-xs font-bold text-slate-500 dark:text-slate-400">{item.source ? "Tìm lịch đã dạy trong tháng" : "Tìm dòng bảng công trong tháng"}</p><MonthPicker min={minMonth} max={maxMonth} label="Tháng đối chiếu" value={matchMonth} onChange={onMatchMonth} disabled={busy}/></div>}
+      toolbar={<div className="w-full sm:w-64"><p className="mb-1 text-xs font-bold text-slate-500 dark:text-slate-400">{item.source ? "Tìm lịch đã dạy trong tháng" : "Tìm dòng bảng công trong tháng"}</p><MonthPicker min={minMonth} max={maxMonth} label="Tháng đối chiếu" value={matchMonth} onChange={onMatchMonth} disabled={busy}/></div>}
       description={`${r.date} · ${r.time}${item.source ? ` · STT ${item.source.stt}` : ""}`}
       wide
+      maxWidth="max-w-4xl"
       onClose={onClose}
       footer={
         <fieldset disabled={busy} className="flex flex-wrap justify-end gap-2">
@@ -64,6 +68,7 @@ export default function RowDetails({
       <fieldset disabled={busy} className="min-w-0 space-y-3">
         {error && <p role="alert" className="text-sm text-red-500">{error}</p>}
         {busy && <p role="status" className="text-xs text-slate-500">Đang lưu lựa chọn…</p>}
+        {item.issues.length > 0 && <div className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-200"><p className="font-bold">Cần kiểm tra</p><ul className="mt-1 list-inside list-disc">{item.issues.map(issue=><li key={issue}>{issue}</li>)}</ul></div>}
         <div className="grid gap-3 sm:grid-cols-2">
           {[
             ["Lịch trên web", item.expected],
@@ -79,12 +84,12 @@ export default function RowDetails({
                   {fields.map(([name, fn]) => (
                     <div
                       key={name}
-                      className="flex flex-wrap justify-between gap-x-3 text-sm"
+                      className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 text-sm"
                     >
                       <dt className="text-slate-500 dark:text-slate-400">
                         {name}
                       </dt>
-                      <dd className="break-words font-semibold">{fn(row)}</dd>
+                      <dd className="min-w-0 break-words text-right font-semibold">{fn(row)}</dd>
                     </div>
                   ))}
                 </dl>
@@ -99,7 +104,7 @@ export default function RowDetails({
 
         <MatchCandidates
           rows={item.source ? expected.filter(e=>e.campus===item.source.campus) : sourceItems.map(i=>i.source).filter(e=>e.campus===item.expected.campus && e.date.startsWith(matchMonth))}
-          type={r.type} search={search} onSearch={setSearch}
+          reference={r} search={search} onSearch={setSearch}
           selected={item.source ? choice : []}
           onSelect={id=>{if(!item.source) return onLinkSource(id); const next=choice.includes(id) ? choice.filter(x=>x!==id) : [...choice,id]; onLink(next.length ? next : "");}}
           isLinked={id=>item.source && Object.entries(links).some(([source,value])=>(Array.isArray(value) ? value.includes(id) : value===id) && source!==item.source.id)}

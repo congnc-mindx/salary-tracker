@@ -21,7 +21,7 @@ const upper = (s) =>
     .trim()
     .toUpperCase();
 export function canonicalClass(value) {
-  return upper(value)
+  return upper(value).replace(/-HB$/, "")
     .split("-")
     .filter((x) => !["C4K", "ROB"].includes(x))
     .join("-");
@@ -72,6 +72,7 @@ export function comparePayroll(
   decisions = {},
   includeMissing = true,
 ) {
+  expected = expected.map(e => ({...e, classKey: canonicalClass(e.classKey)}));
   const rows = source.map((r) => resolveRow(r, aliases)),
     used = new Set(),
     paired = new Map(),
@@ -107,7 +108,7 @@ export function comparePayroll(
     if (r.status !== "CHECKED")
       flags.push(`Trạng thái trung tâm: ${r.status || "trống"}`);
     if (r.type === "unknown") flags.push("Chưa xác định loại công việc");
-    if (r.type !== "trial" && Math.abs(r.hours * r.price - r.total) >= 1)
+    if (!["trial", "judge"].includes(r.type) && Math.abs(r.hours * r.price - r.total) >= 1)
       flags.push("Total khác thời lượng × đơn giá");
     issues.set(r.id, flags);
   }
@@ -173,10 +174,10 @@ export function comparePayroll(
       if (r.type !== e.type) flags.push("Khác loại công việc");
       if (r.type === "trial" && r.trialMode && e.trialMode && r.trialMode !== e.trialMode) flags.push("Khác hình thức trải nghiệm online/offline");
       if (Math.abs(r.hours - e.hours) > 0.001) flags.push("Khác thời lượng");
-      if (e.students != null && r.students !== e.students)
+      if (["makeup", "trial"].includes(r.type) && e.students != null && r.students !== e.students)
         flags.push("Khác số học sinh");
       if (Math.abs(r.total - e.total) >= 1) flags.push("Khác tổng tiền");
-      if (e.price != null && Math.abs(r.price - e.price) >= 1)
+      if (["class", "substitute", "makeup"].includes(r.type) && e.price != null && Math.abs(r.price - e.price) >= 1)
         flags.push(
           r.type === "makeup" ? "Đơn giá dạy bù khác quy tắc" : "Khác đơn giá",
         );

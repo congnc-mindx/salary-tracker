@@ -1,3 +1,4 @@
+import { similarClass } from "./recommendations";
 import { importScope } from "./importScope";
 import SharedSelect from "../../../components/common/SharedSelect";
 import { useState } from "react";
@@ -99,7 +100,7 @@ export default function ImportPreview({
             Kiểm tra mã cơ sở và lớp
           </h4>
           <p className="my-2 text-xs text-slate-500 dark:text-slate-400">
-            Dùng mã cơ sở đã thiết lập trong Cài đặt → Thu nhập. Tự bỏ nhãn C4K/ROB, giữ hậu tố HB. Thay đổi tại đây chỉ áp dụng quy tắc đối soát.
+            Dùng mã cơ sở đã thiết lập trong Cài đặt → Thu nhập. Tự chuẩn hóa nhãn C4K/ROB và hậu tố HB. Thay đổi tại đây chỉ áp dụng quy tắc đối soát.
           </p>
           <div className="grid gap-3 sm:grid-cols-2">
             {scope.map((c) => (
@@ -120,7 +121,7 @@ export default function ImportPreview({
               </label>
             ))}
           </div>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <details className="rounded-xl border border-slate-200 p-3 dark:border-slate-700"><summary className="cursor-pointer text-sm font-bold">Điều chỉnh mã lớp (khi cần)</summary><div className="mt-3 grid gap-3 sm:grid-cols-2">
             {[...new Set(picked.map((r) => r.rawClass).filter(Boolean))].map((c) => (
               <label key={c} className="min-w-0 break-words text-sm">
                 {c}
@@ -130,13 +131,13 @@ export default function ImportPreview({
                   onChange={(e) => change("classes", c, e.target.value)}
                 >
                   <option value="">Tự chuẩn hóa: {canonicalClass(c)}</option>
-                  {classNames.map((v) => (
+                  {classNames.filter(v => v === aliases.classes[c] || (v.split("-")[0] === (aliases.campuses[picked.find(r=>r.rawClass===c)?.centre] || canonicalClass(c).split("-")[0]) && similarClass(v,c))).map((v) => (
                     <option key={v}>{v}</option>
                   ))}
                 </SharedSelect>
               </label>
             ))}
-          </div>
+          </div></details>
         </section>
         {[
           ...new Set(

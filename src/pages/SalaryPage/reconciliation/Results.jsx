@@ -44,7 +44,7 @@ export default function Results({ items, onSelect, busy = false }) {
                   Web
                 </span>
                 <strong>
-                  {item.expected ? money(item.expected.total) : "Chưa có"}
+                  {item.expected ? money(item.expected.total) : "Chưa ghép"}
                 </strong>
               </div>
               <div>

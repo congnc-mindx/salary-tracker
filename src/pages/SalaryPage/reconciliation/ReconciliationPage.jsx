@@ -254,6 +254,7 @@ export default function ReconciliationPage({
     }
     onAddPayrollExtra?.({
       type: r.type,
+      ...(r.type === "trial" ? {trialMode: r.trialMode || "OFF"} : {}),
       classCode: r.classKey,
       campus: campusName || "",
       datetime: r.date + "T" + r.time,
