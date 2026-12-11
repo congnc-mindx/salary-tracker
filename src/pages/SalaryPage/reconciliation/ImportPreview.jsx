@@ -55,7 +55,7 @@ export default function ImportPreview({
       footer={
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="text-sm text-slate-500 dark:text-slate-400">
-            {picked.length} dòng ·{" "}
+            {picked.length} dòng hợp lệ{parsed.errors.length > 0 ? ` · ${parsed.errors.length} dòng lỗi chưa tính vào tổng` : ""} ·{" "}
             {money(picked.reduce((n, r) => n + r.total, 0))}
           </span>
           <div className="flex flex-wrap gap-2">
@@ -81,14 +81,17 @@ export default function ImportPreview({
               Có {parsed.errors.length} dòng lỗi. Chưa thể đối chiếu để tránh bỏ
               sót lương.
             </p>
-            <ul className="mt-2 list-inside list-disc">
-              {parsed.errors.slice(0, 8).map((e) => (
-                <li key={e.line}>
-                  Dòng {e.line}: {e.message}
-                </li>
+            <div className="mt-3 max-h-72 space-y-2 overflow-y-auto">
+              {parsed.errors.map((e) => (
+                <div key={e.line} className="rounded-lg border border-red-400/30 p-3">
+                  <p className="font-bold">STT {e.stt || "trống"} · {e.message}</p>
+                  <p className="mt-1">{e.centre || "Cơ sở trống"} · {e.rawClass || "Không có mã lớp"} · {e.role || "Loại lịch trống"} · Total: {e.total || "trống"}</p>
+                  <p className="mt-1 break-words text-xs">{e.rawTime || "Ngày giờ trống"}</p>
+                  <p className="mt-1 text-xs">Dòng {e.line} trong bảng đã dán (tính cả tiêu đề).</p>
+                </div>
               ))}
-            </ul>
-            <p>Kiểm tra các dòng trên trong bảng nguồn rồi dán lại.</p>
+            </div>
+            <p className="mt-3">Tìm theo STT trong bảng nguồn, sửa đúng ô được báo rồi dán lại.</p>
           </div>
         )}
         <section className="space-y-4">
@@ -118,7 +121,7 @@ export default function ImportPreview({
             ))}
           </div>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            {[...new Set(picked.map((r) => r.rawClass))].map((c) => (
+            {[...new Set(picked.map((r) => r.rawClass).filter(Boolean))].map((c) => (
               <label key={c} className="min-w-0 break-words text-sm">
                 {c}
                 <SharedSelect

@@ -185,12 +185,12 @@ export function parsePayroll(text) {
         total = parseNumeric(get("Total"), true);
       if ((hours === 0 && type !== "trial") || hours > 24 || !Number.isInteger(students))
         throw new Error("Thời lượng/số học sinh không hợp lệ.");
-      if (
-        !get("Teacher email") ||
-        !get("Centre shortname") ||
-        !get("Class name")
-      )
-        throw new Error("Thiếu giáo viên, cơ sở hoặc mã lớp.");
+      const missingFields = [
+        !get("Teacher email") && "Teacher email (email giáo viên)",
+        !get("Centre shortname") && "Centre shortname (cơ sở)",
+        type !== "trial" && !get("Class name") && "Class name (mã lớp)",
+      ].filter(Boolean);
+      if (missingFields.length) throw new Error(`Thiếu ${missingFields.join(", ")}.`);
       rows.push({
         id: `${get("STT")}:${i + 1}`,
         stt: get("STT"),
@@ -214,7 +214,10 @@ export function parsePayroll(text) {
         note: get("Note"),
       });
     } catch (e) {
-      errors.push({ line: i + 1, message: e.message });
+      errors.push({ line: i + 1, message: e.message,
+        stt: get("STT"), centre: get("Centre shortname"), rawClass: get("Class name"),
+        rawTime: get("Slot time"), role: get("Class role/Office hour type"), total: get("Total"),
+      });
     }
   }
   if (rows.length > LIMIT_ROWS)

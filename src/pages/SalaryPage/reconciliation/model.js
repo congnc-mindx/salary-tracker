@@ -135,7 +135,7 @@ export function comparePayroll(
   }
   const exact = (r, e) =>
     r.campus === e.campus &&
-    r.classKey === e.classKey &&
+    (r.classKey === e.classKey || (r.type === "trial" && !r.rawClass)) &&
     r.date === e.date &&
     r.time === e.time &&
     r.type === e.type && (!r.trialMode || !e.trialMode || r.trialMode === e.trialMode);
@@ -168,7 +168,7 @@ export function comparePayroll(
     const flags = [...issues.get(r.id)];
     if (e) {
       if (r.campus !== e.campus) flags.push("Khác cơ sở");
-      if (r.classKey !== e.classKey) flags.push("Khác mã lớp");
+      if (r.classKey !== e.classKey && !(r.type === "trial" && !r.rawClass)) flags.push("Khác mã lớp");
       if (r.date !== e.date || r.time !== e.time) flags.push("Khác ngày / giờ");
       if (r.type !== e.type) flags.push("Khác loại công việc");
       if (r.type === "trial" && r.trialMode && e.trialMode && r.trialMode !== e.trialMode) flags.push("Khác hình thức trải nghiệm online/offline");

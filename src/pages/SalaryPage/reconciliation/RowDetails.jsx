@@ -43,7 +43,7 @@ export default function RowDetails({
   return (
     <ModalShell
       busy={busy}
-      title={<span className="flex flex-wrap items-center gap-3"><span>{r.rawClass || r.title}</span><span title={item.issues.join(" · ")} className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-800 dark:bg-amber-950 dark:text-amber-200">{GROUPS[item.group]}</span></span>}
+      title={<span className="flex flex-wrap items-center gap-3"><span>{r.rawClass || r.title || `${r.campus} · ${TYPES[r.type]}`}</span><span title={item.issues.join(" · ")} className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-800 dark:bg-amber-950 dark:text-amber-200">{GROUPS[item.group]}</span></span>}
       headerRight={<div className="min-w-48"><p className="mb-1 text-xs font-bold text-slate-500 dark:text-slate-400">{item.source ? "Tìm lịch đã dạy trong tháng" : "Tìm dòng bảng công trong tháng"}</p><MonthPicker min={minMonth} max={maxMonth} label="Tháng đối chiếu" value={matchMonth} onChange={onMatchMonth} disabled={busy}/></div>}
       description={`${r.date} · ${r.time}${item.source ? ` · STT ${item.source.stt}` : ""}`}
       wide

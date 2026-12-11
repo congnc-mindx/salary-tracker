@@ -27,7 +27,7 @@ export default function Results({ items, onSelect, busy = false }) {
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="break-words font-black">
-                  {r.classKey || r.title}
+                  {r.classKey || r.title || `${r.campus} · ${TYPES[r.type]}`}
                 </span>
                 <span className="text-xs text-slate-500 dark:text-slate-400">
                   {TYPES[r.type]}
