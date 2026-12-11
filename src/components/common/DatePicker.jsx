@@ -17,11 +17,14 @@ function formatDate(value) {
   return `${day}/${month}/${year}`;
 }
 
-export default function DatePicker({ label, value, onChange, min, max }) {
+export default function DatePicker({ label, value, onChange, min, max, range = false, endValue }) {
   const id = useId();
   const triggerRef = useRef(null);
   const [open, setOpen] = useState(false);
   const [viewMonth, setViewMonth] = useState(() => getMonthStart(new Date()));
+
+  const [rangeStart, setRangeStart] = useState(null);
+  const [hoverDate, setHoverDate] = useState(null);
 
   const year = viewMonth.getFullYear();
   const month = viewMonth.getMonth();
@@ -56,6 +59,8 @@ export default function DatePicker({ label, value, onChange, min, max }) {
     if (max && initialDate > max) initialDate = max;
 
     setViewMonth(getMonthStart(parseDate(initialDate)));
+    setRangeStart(null);
+    setHoverDate(null);
     setOpen(true);
   }
 
@@ -67,7 +72,14 @@ export default function DatePicker({ label, value, onChange, min, max }) {
   }
 
   function selectDate(date) {
-    onChange(date);
+    if (range) {
+      if (!rangeStart) {
+        setRangeStart(date);
+        setHoverDate(date);
+        return;
+      }
+      onChange(...[rangeStart, date].sort());
+    } else onChange(date);
     closeCalendar();
   }
 
@@ -104,7 +116,7 @@ export default function DatePicker({ label, value, onChange, min, max }) {
         onClick={toggleCalendar}
         className="flex w-full items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-left font-bold text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
       >
-        <span id={`${id}-value`}>{formatDate(value)}</span>
+        <span id={`${id}-value`}>{range ? `${formatDate(value)} → ${formatDate(endValue)}` : formatDate(value)}</span>
 
         <CalendarDays
           size={20}
@@ -118,9 +130,11 @@ export default function DatePicker({ label, value, onChange, min, max }) {
           id={`${id}-calendar`}
           anchorRef={triggerRef}
           onClose={() => setOpen(false)}
-          label="Chọn ngày"
+          label={range ? "Chọn khoảng ngày" : "Chọn ngày"}
+          preferredWidth={range ? 360 : undefined}
         >
           <div className="p-1">
+            {range && <p role="status" className="mb-2 text-center text-sm font-bold text-brand-500">{rangeStart ? `Từ ${formatDate(rangeStart)} · Chọn ngày kết thúc` : "Chọn ngày bắt đầu"}</p>}
             <div className="mb-3 flex items-center justify-between">
               <button
                 type="button"
@@ -176,14 +190,16 @@ export default function DatePicker({ label, value, onChange, min, max }) {
                 const disabled = Boolean(
                   (min && date < min) || (max && date > max),
                 );
-                const selected = date === value;
+                const bounds = rangeStart ? [rangeStart, hoverDate || rangeStart].sort() : [value, endValue];
+                const selected = range ? date === bounds[0] || date === bounds[1] : date === value;
+                const inRange = range && date > bounds[0] && date < bounds[1];
                 const isToday = date === today;
 
                 const colorClass = disabled
                   ? "cursor-not-allowed text-slate-300 dark:text-slate-600"
                   : selected
                     ? "bg-brand-600 text-white hover:bg-brand-hover"
-                    : "text-slate-700 hover:bg-brand-50 hover:text-brand-700 dark:text-slate-200 dark:hover:bg-slate-800";
+                    : inRange ? "bg-brand-100 text-brand-800 dark:bg-brand-900 dark:text-brand-200" : "text-slate-700 hover:bg-brand-50 hover:text-brand-700 dark:text-slate-200 dark:hover:bg-slate-800";
 
                 return (
                   <button
@@ -194,6 +210,8 @@ export default function DatePicker({ label, value, onChange, min, max }) {
                     aria-pressed={selected}
                     aria-current={isToday ? "date" : undefined}
                     onClick={() => selectDate(date)}
+                    onMouseEnter={() => rangeStart && setHoverDate(date)}
+                    onFocus={() => rangeStart && setHoverDate(date)}
                     className={`min-h-10 rounded-xl py-2 text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 ${colorClass} ${
                       isToday && !selected
                         ? "ring-1 ring-inset ring-brand-400"

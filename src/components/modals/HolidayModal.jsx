@@ -122,14 +122,6 @@ export default function HolidayModal({
     }
   }
 
-  function changeStartDate(value) {
-    setStartDate(value);
-
-    if (value && (!endDate || endDate < value)) {
-      setEndDate(value);
-    }
-  }
-
   function applyAll(action) {
     setDecisions((previous) => {
       const next = { ...previous };
@@ -210,20 +202,13 @@ export default function HolidayModal({
         )}
 
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <DatePicker
-            label="Từ ngày"
-            value={startDate}
-            onChange={changeStartDate}
-          />
-
-          <DatePicker
-            label="Đến ngày"
-            value={endDate}
-            min={startDate}
-            onChange={setEndDate}
-          />
-        </div>
+        <DatePicker
+          label="Khoảng ngày nghỉ"
+          range
+          value={startDate}
+          endValue={endDate}
+          onChange={(start, end) => { setStartDate(start); setEndDate(end); }}
+        />
 
         <Field
           label="Ghi chú — không bắt buộc"
