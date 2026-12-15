@@ -7,7 +7,7 @@ import { navigationItems, mobileNavigationItems } from "../../config/navigation"
 
 export default function MobileTabs({ activeTab, setActiveTab }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const primaryItems = mobileNavigationItems.filter((item) => item.key !== "settings");
+  const primaryItems = mobileNavigationItems;
   const moreItems = navigationItems.filter((item) => !primaryItems.some((primary) => primary.key === item.key));
   const moreActive = moreItems.some((item) => item.key === activeTab);
   return (
@@ -30,6 +30,7 @@ export default function MobileTabs({ activeTab, setActiveTab }) {
             <button
               key={item.key}
               type="button"
+              aria-label={item.label}
               onClick={() => setActiveTab(item.key)}
               aria-current={isActive ? "page" : undefined}
               className={clsx(

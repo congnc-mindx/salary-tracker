@@ -1,5 +1,6 @@
 import {
   CalendarDays,
+  ChartColumn,
   ClipboardCheck,
   MessageSquare,
   Clock,
@@ -15,45 +16,41 @@ export const navigationItems = [
     key: "overview",
     label: "Tổng quan",
     icon: Home,
-    showOnMobile: true,
   },
-  { key: "calendar", label: "Lịch dạy", icon: CalendarDays, mobileLabel: "Lịch", showOnMobile: true },
+  { key: "calendar", label: "Lịch dạy", icon: CalendarDays, mobileLabel: "Lịch" },
   {
     key: "classes",
     label: "Lớp học của tôi",
     icon: Wallet,
     mobileLabel: "Lớp",
     mobileIcon: GraduationCap,
-    showOnMobile: false,
   },
   {
     key: "makeup",
     label: "Lịch phát sinh",
     icon: Clock,
+    mobileLabel: "Phát sinh",
   },
   {
     key: "salary",
     label: "Thống kê",
     icon: Coins,
-    mobileLabel: "Lương",
-    showOnMobile: false,
+    mobileIcon: ChartColumn,
   },
-  { key: "reconcile", label: "Đối soát", icon: ClipboardCheck, showOnMobile: true },
+  { key: "reconcile", label: "Đối soát", icon: ClipboardCheck },
   {
     key: "reviews",
     label: "Nhận xét",
     icon: MessageSquare,
-    showOnMobile: true,
   },
   { key: "holidays", label: "Ngày nghỉ", icon: CalendarDays },
   {
     key: "settings",
     label: "Cài đặt",
     icon: Settings,
-    showOnMobile: true,
   },
 ];
 
-export const mobileNavigationItems = navigationItems.filter(
-  (item) => item.showOnMobile,
+export const mobileNavigationItems = ["overview", "calendar", "salary", "makeup"].map(
+  key => navigationItems.find(item => item.key === key),
 );
