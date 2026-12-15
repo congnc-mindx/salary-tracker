@@ -22,7 +22,7 @@ export default function MonthPicker({ value, onChange, onYearChange, label = 'Ch
     <button ref={anchor} type="button" disabled={disabled} aria-label={label} aria-expanded={open && !disabled}
       onClick={() => { setYear(Math.min(maxYear, Math.max(minYear, Number((value || currentMonthISO()).slice(0, 4))))); setOpen(!open); }}
       className="flex min-h-11 w-full items-center justify-between gap-3 whitespace-nowrap rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold transition hover:border-brand-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-brand-400">
-      <span>{value ? (onYearChange && value.length === 4 ? `Cả năm ${value}` : getMonthLabel(value)) : 'Chọn tháng'}</span><ChevronDown size={16} className="shrink-0 text-slate-400" />
+      <span className="mx-month-short hidden">{value?.split("-").reverse().join("/") || label}</span><span className="mx-month-long">{value ? (onYearChange && value.length === 4 ? `Cả năm ${value}` : getMonthLabel(value)) : 'Chọn tháng'}</span><ChevronDown size={16} className="shrink-0 text-slate-400" />
     </button>
     {open && !disabled && <FloatingPanel anchorRef={anchor} onClose={() => setOpen(false)} label={label} preferredWidth={320}>
       <div className="min-w-0">

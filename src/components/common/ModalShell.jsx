@@ -24,20 +24,50 @@ export default function ModalShell({
 
   useEffect(() => {
     const previousFocus = document.activeElement;
+    const viewport = window.visualViewport;
+    const overlay = panelRef.current.parentElement;
+    let frame;
+    function revealInput() {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const active = document.activeElement;
+        if (!viewport || viewport.scale !== 1 || viewport.height >= 530 ||
+            !overlay.contains(active) || !active.matches("input,textarea,select")) return;
+        const rect = active.getBoundingClientRect();
+        if (rect.top < viewport.offsetTop + 12 || rect.bottom > viewport.offsetTop + viewport.height - 12) {
+          active.scrollIntoView({block:"center",behavior:"instant"});
+        }
+      });
+    }
+    overlay.addEventListener("focusin", revealInput);
+    function fitViewport() {
+      if (!viewport || viewport.scale !== 1) return;
+      overlay.style.setProperty("--visible-height", viewport.height + "px");
+      overlay.style.setProperty("--visible-top", viewport.offsetTop + "px");
+      revealInput();
+      overlay.toggleAttribute("data-short", viewport.height < 530);
+    }
+    fitViewport();
+    viewport?.addEventListener("resize", fitViewport);
+    viewport?.addEventListener("scroll", fitViewport);
     const panel = panelRef.current;
     if (!openDialogs.length) {
       originalOverflow = document.body.style.overflow;
       document.body.style.overflow = "hidden";
     }
     openDialogs.push(panel);
-    closeButtonRef.current?.focus();
+    closeButtonRef.current?.focus({preventScroll:true});
 
     return () => {
+      cancelAnimationFrame(frame);
+      overlay.removeEventListener("focusin", revealInput);
+      viewport?.removeEventListener("resize", fitViewport);
+      viewport?.removeEventListener("scroll", fitViewport);
       const index = openDialogs.indexOf(panel);
       if (index !== -1) openDialogs.splice(index, 1);
       if (!openDialogs.length) document.body.style.overflow = originalOverflow;
       if (previousFocus instanceof HTMLElement && previousFocus.isConnected) {
-        previousFocus.focus();
+        previousFocus.focus({preventScroll:true});
       }
     };
   }, []);
@@ -87,7 +117,7 @@ export default function ModalShell({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-3 sm:p-5"
+      className="mx-overlay fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-3 sm:p-5"
       onPointerDown={(event) => {
         backdropPressed.current = event.target === event.currentTarget;
       }}
@@ -131,7 +161,7 @@ export default function ModalShell({
             )}
           </div>
 
-          {headerRight && <div className={wrapActions ? "order-last w-full min-w-0 lg:order-none lg:ml-auto lg:w-auto" : "min-w-0 max-w-full sm:ml-auto"}>{headerRight}</div>}
+          {headerRight && <div data-actions="" className={wrapActions ? "order-last w-full min-w-0 lg:order-none lg:ml-auto lg:w-auto" : "min-w-0 max-w-full sm:ml-auto"}>{headerRight}</div>}
           <button
             ref={closeButtonRef}
             type="button"
@@ -149,7 +179,7 @@ export default function ModalShell({
             {toolbar}
           </div>
         )}
-        <div className="min-h-0 overflow-y-auto overscroll-contain px-5 pb-5">
+        <div className="mx-body min-h-0 overflow-y-auto overscroll-contain px-5 pb-5">
           {children}
         </div>
         {footer && (

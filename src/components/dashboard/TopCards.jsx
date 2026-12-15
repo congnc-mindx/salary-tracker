@@ -1,5 +1,5 @@
 import usePayrollLedger from "../../hooks/usePayrollLedger";
-import { Clock, Save, Wallet, CalendarDays } from "lucide-react";
+import { ReceiptText, Banknote, Wallet, CalendarDays } from "lucide-react";
 import { money } from "../../utils/displayFormat";
 
 function numeric(value) {
@@ -40,14 +40,14 @@ export default function TopCards({
       title: "Thực lĩnh dự kiến",
       value: payroll ? payroll.net : expectedIncome - Math.round(expectedIncome * 0.1),
       description: payroll?.actualTax ? "Theo bảng lương đã nhập" : "Ước tính sau khấu trừ 10%",
-      icon: Save,
+      icon: Banknote,
       color: "green",
     },
     {
       title: payroll?.actualTax ? "Thuế đã khấu trừ" : "Thuế dự kiến",
       value: payroll ? payroll.tax : Math.round(expectedIncome * 0.1),
       description: payroll?.actualTax ? "Theo số thuế đã nhập" : "Ước tính 10% tiền công",
-      icon: Clock,
+      icon: ReceiptText,
       color: "orange",
     },
     {
@@ -60,7 +60,7 @@ export default function TopCards({
   ];
 
   return (
-    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+    <div className="mx-metrics grid grid-cols-2 gap-2.5 md:gap-4 lg:grid-cols-4">
       {error && <p role="alert" className="col-span-full text-sm text-red-500">Chưa tải được bảng lương; đang hiển thị dự kiến từ lịch dạy.</p>}
       {cards.map((item) => {
         const Icon = item.icon;
@@ -68,29 +68,18 @@ export default function TopCards({
         return (
           <article
             key={item.title}
-            className="min-w-0 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900"
+            className="min-w-0 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm dark:border-slate-800 dark:bg-slate-900 md:p-5"
           >
-            <div className="flex items-center gap-4">
-              <div
-                className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-white ${colorMap[item.color]}`}
-              >
-                <Icon size={25} />
-              </div>
-
-              <div className="min-w-0">
-                <p className="text-sm font-bold text-slate-500 dark:text-slate-400">
-                  {item.title}
-                </p>
-
-                <p className="mt-1 break-words text-2xl font-black tabular-nums text-slate-950 dark:text-slate-100">
-                  {item.value == null ? "Chưa nhập" : money(numeric(item.value))}
-                </p>
-
-                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                  {item.description}
-                </p>
-              </div>
+            <div className="flex items-center gap-2">
+              <span className={`grid size-7 shrink-0 place-items-center rounded-lg text-white sm:size-9 ${colorMap[item.color]}`}>
+                <Icon size={17} aria-hidden="true" />
+              </span>
+              <h2 className="text-xs font-semibold leading-snug sm:text-sm">{item.title}</h2>
             </div>
+            <p className="mx-amount mt-3 font-extrabold tracking-tight tabular-nums">
+              {item.value == null ? "Chưa nhập" : money(numeric(item.value))}
+            </p>
+            <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{item.description}</p>
           </article>
         );
       })}

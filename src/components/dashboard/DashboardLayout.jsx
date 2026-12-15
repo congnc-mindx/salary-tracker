@@ -1,3 +1,4 @@
+import { useLayoutEffect } from "react";
 import useTheme from "../../hooks/useTheme";
 
 import Sidebar from "../layout/Sidebar";
@@ -75,6 +76,8 @@ export default function DashboardLayout({
 }) {
   const { isDark, toggleTheme } = useTheme();
 
+  useLayoutEffect(() => { window.scrollTo(0, 0); }, [activeTab]);
+
   const page = pageConfig[activeTab] || {
     title: "Quản lý lịch dạy",
   };
@@ -85,11 +88,11 @@ export default function DashboardLayout({
   }
 
   return (
-    <div className="min-h-screen bg-[#f5f8fc] text-slate-950 dark:bg-slate-950 dark:text-slate-100">
+    <div className="mx-app min-h-screen bg-[#f5f8fc] text-slate-950 dark:bg-slate-950 dark:text-slate-100">
       <div className="flex min-h-screen w-full">
         <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
 
-        <main className="min-w-0 flex-1 p-4 pb-28 lg:p-5 2xl:p-8 lg:pb-28 xl:pb-8">
+        <main className="mx-main min-w-0 flex-1 p-4 pb-28 lg:p-5 2xl:p-8 lg:pb-28 xl:pb-8">
           <PageHeader
             userId={userId}
             title={page.title}

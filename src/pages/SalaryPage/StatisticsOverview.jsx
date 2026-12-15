@@ -71,7 +71,7 @@ export default function SalaryPage({
     <div className="space-y-5">
       {payrollError && <p role="alert" className="text-sm text-red-500">Chưa tải được bảng lương; đang hiển thị dự kiến từ lịch dạy.</p>}
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mx-summary grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {cards.map((card) => (
           <article
             key={card.label}

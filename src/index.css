@@ -1,3 +1,4 @@
+@import "@fontsource-variable/inter";
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -49,7 +50,7 @@
     background: inherit;
     color: inherit;
     font-family:
-      Inter,
+      "Inter Variable", Inter,
       ui-sans-serif,
       system-ui,
       -apple-system,
@@ -135,3 +136,168 @@ select:focus-visible { outline: 2px solid var(--color-brand-500); outline-offset
 
 .number-input { appearance: textfield; -moz-appearance: textfield; }
 .number-input::-webkit-inner-spin-button, .number-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* Shared typography, surfaces and input feedback. */
+@theme {
+  --font-weight-black: 780;
+  --font-weight-bold: 660;
+  --radius-3xl: 1.25rem;
+  --radius-2xl: 1rem;
+}
+:root {
+  --safe-b: env(safe-area-inset-bottom,0px);
+  --safe-t: env(safe-area-inset-top,0px);
+}
+.mx-app { font-optical-sizing:auto; overflow-wrap:anywhere }
+.mx-app :is(h1,h2,h3), .mx-overlay h3 {letter-spacing:-.025em}
+.mx-app main {max-width:1800px;margin-inline:auto}
+.mx-app aside {padding-top:1.5rem}
+.mx-app aside nav button {font-size:.925rem;border-radius:14px}
+.mx-app aside nav button[aria-current] {box-shadow:none}
+.mx-heading {align-items:center; flex-flow:row wrap}
+.mx-heading h1 {line-height:1.25}
+.mx-tools button,.mx-controls>button {min-height:44px;border-radius:14px}
+.mx-metrics article {container-type:inline-size}
+.mx-amount {font-size:clamp(16px,12.5cqi,26px);line-height:1.3}
+.mx-metrics article:first-of-type {
+  background:radial-gradient(ellipse at 100% 0%,#ffffff24,transparent 70%),linear-gradient(120deg,var(--color-brand-700),var(--color-brand-600));
+  color:white;border-color:transparent;
+}
+.mx-metrics article:first-of-type p:last-child {color:#ffffffd9}
+.mx-metrics article:first-of-type span {background:#ffffff24}
+.mx-agenda,.mx-tabs {box-shadow:0 3px 12px #0f172a05}
+.mx-agenda>div:empty {display:none}
+.mx-overlay {background:#02061799;backdrop-filter:blur(4px)}
+.mx-overlay>section {outline:1px solid #94a3b82b;overflow-wrap:anywhere}
+.mx-overlay header>button {display:grid;place-items:center;min-width:44px;min-height:44px}
+button,summary {touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:enabled:active {filter:brightness(.9)}
+:focus-visible {outline:2px solid var(--color-brand-500);outline-offset:2px}
+@media(prefers-reduced-motion:no-preference) {
+  .mx-overlay>section {animation:feedback-enter .19s ease-out}
+  .mx-metrics article,.mx-tabs button {transition:background-color .18s,box-shadow .18s}
+}
+@media(max-width:79.99rem) {
+  .mx-app .mx-main {
+    padding-top:calc(var(--safe-t) + 1rem);
+    padding-bottom:calc(var(--safe-b) + 6rem);
+    padding-left:max(1rem,env(safe-area-inset-left));
+    padding-right:max(1rem,env(safe-area-inset-right));
+  }
+  .mx-dock {
+    bottom:0;left:0;right:0;border-radius:0;
+    padding:6px max(6px,env(safe-area-inset-right)) max(6px,var(--safe-b)) max(6px,env(safe-area-inset-left));
+    border-top:1px solid #94a3b830;box-shadow:0 -5px 20px #02061709;
+  }
+  .mx-dock>div {max-width:640px;margin:auto;gap:0}
+  .mx-dock>div>button {font-size:clamp(10px,2.85vw,12px);font-weight:600;padding-inline:0;white-space:nowrap}
+  .mx-dock>div>button[aria-current],.mx-dock>div>button.bg-brand-600 {background:transparent;color:var(--color-brand-600);font-weight:750}
+  .dark .mx-dock>div>button.bg-brand-600 {color:#93c5fd}
+  .mx-dock>div>button.bg-brand-600 svg {stroke-width:2.6}
+  .mx-heading {gap:12px}
+  .mx-heading>div:first-child {flex:1}
+  .mx-controls {display:contents}
+  .mx-tools {order:1;gap:0}
+  .mx-tools button {width:44px;height:44px;background:transparent;border:0;box-shadow:none}
+  .mx-tools button span {right:1px;top:0}
+  .mx-controls>button,.mx-controls>[role=group] {order:2}
+  .mx-controls>[role=group] {margin-left:auto}
+  .mx-heading:has([role=group])>div:first-child {flex-basis:calc(100% - 190px)}
+  .mx-heading:has([role=group]) [role=group] {margin-left:0}
+}
+@media(max-width:47.99rem) {
+  input:not([type=checkbox],[type=radio]),textarea,select:not([multiple]) {font-size:max(16px,1rem);min-width:0}
+  .mx-heading {display:grid;grid-template-columns:1fr auto;gap:12px 6px;margin-bottom:16px}
+  .mx-heading h1 {font-size:clamp(18px,5.2vw,22px);text-wrap:balance;overflow-wrap:normal}
+  .mx-heading h1+p {display:none}
+  .mx-heading .mx-controls {display:flex;grid-column:1/-1;gap:6px;flex-wrap:nowrap;min-width:0}
+  .mx-heading {position:relative}
+  .mx-heading>div:first-child {min-height:44px;display:flex;align-items:center}
+  .mx-tools {position:absolute;top:0;right:0}
+  .mx-heading>div:first-child {grid-column:1/-1;padding-right:176px}
+  .mx-controls>[role=group] {flex:1;min-width:0;gap:0;background:white;border-radius:14px;border:1px solid #94a3b83d}
+  .dark .mx-controls>[role=group] {background:#0f172a}
+  .mx-controls>[role=group]>div {flex:1}
+  .mx-controls>[role=group] button {min-height:44px;justify-content:center;padding:0;gap:2px;font-size:clamp(12px,3.3vw,14px);background:transparent;border:0;box-shadow:none}
+  .mx-controls>[role=group]>button {width:44px}
+  .mx-controls>button {min-height:46px;font-size:13px;padding:0 10px;gap:4px;white-space:nowrap;box-shadow:none}
+  .mx-controls>button[title] {width:44px;display:grid;place-items:center}
+  .mx-controls:not(:has([role=group]))>button {flex:1}
+  .mx-heading:has(.mx-primary) .mx-controls>[role=group] svg.shrink-0 {display:none}
+  .mx-agenda {padding:16px}
+  .mx-agenda h3 {font-size:16px}
+  .mx-time:not(:has(.whitespace-pre-line)) {width:58px;min-height:60px;padding:8px 4px;border-radius:12px}
+  .mx-agenda button {gap:8px;font-size:14px}
+  .mx-tabs {display:flex;padding:4px;gap:4px}
+  .mx-tabs button {min-height:44px;padding:6px 2px;text-align:center}
+  .mx-tabs button span:first-child {font-size:12px}
+  .mx-tabs button span+span {display:none}
+  .mx-metrics article {padding:12px}
+  .mx-metrics article h2 {font-size:12px}
+  .mx-metrics article p:last-child {font-size:11px;line-height:1.4}
+  .mx-metrics article>div {min-height:34px}
+  .mx-overlay {top:var(--visible-top,0px);height:var(--visible-height,100dvh);bottom:auto;padding:calc(var(--safe-t) + 8px) 0 0;align-items:end}
+  .mx-overlay>section {max-height:100%;max-width:100%;border-radius:24px 24px 0 0;padding-bottom:var(--safe-b)}
+  .mx-overlay header {padding:14px 16px;gap:10px;align-items:center}
+  .mx-overlay header h3 {font-size:19px;line-height:1.3}
+  .mx-overlay header p {margin-top:4px;font-size:13px}
+  .mx-overlay [data-actions] {order:3;width:100%}
+  .mx-overlay [data-actions] :is(button,fieldset) {flex:1;padding-inline:5px;font-size:13px}
+  .mx-overlay [data-actions]>div>div {width:100%}
+  .mx-overlay [aria-label="Thao tác nhận xét"] {grid-template-columns:.8fr 1.15fr 1.05fr;padding:0}
+  .mx-body {padding-inline:16px}
+  .mx-overlay footer {padding:12px 16px}
+  .mx-overlay footer>div {flex-wrap:wrap}
+  .mx-overlay footer button {padding-inline:10px}
+  [aria-label="Bộ lọc đối soát"] {flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}
+  [aria-label="Bộ lọc đối soát"] button {white-space:nowrap;min-height:44px}
+}
+@media(max-width:25rem) {
+  .mx-controls:has(.mx-primary)>button.mx-primary svg {display:none}
+  .mx-controls:has(.mx-primary)>button.mx-primary {padding-inline:9px}
+}
+@media(max-width:23rem) {
+  .mx-app .mx-main {padding-inline:10px}
+  .mx-metrics article {padding:10px}
+  .mx-controls .mx-primary svg {display:none}
+}
+@media(max-width:64rem) {
+  .mx-overlay[data-short] {top:var(--visible-top);height:var(--visible-height);padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+  .mx-overlay[data-short]>section {max-height:100%;overflow-y:auto;overscroll-behavior:contain}
+  .mx-overlay[data-short] .mx-body {flex:none;overflow:visible}
+}
+
+@media(max-width:47.99rem) {
+  .mx-controls [role=group] button .mx-month-long {display:none}
+  .mx-controls [role=group] button .mx-month-short {display:inline}
+  .mx-summary {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .mx-summary>* {container-type:inline-size;padding:12px;min-width:0}
+  .mx-summary>*>p:first-child {font-size:12px}
+  .mx-summary>*>p:nth-child(2) {font-size:clamp(14px,11.5cqi,19px);white-space:normal;letter-spacing:-.02em}
+  .mx-summary>*>p:last-child:not(:nth-child(2)) {font-size:11px}
+  .mx-body button[aria-expanded] {font-size:14px;gap:6px;padding-inline:12px}
+  .mx-body label {font-size:14px}
+  .mx-body :is(input,textarea) {scroll-margin-block:64px}
+  .mx-overlay header>button:focus:not(:focus-visible) {outline:none}
+  .mx-toast {bottom:calc(5rem + var(--safe-b))}
+  [data-theme=login] {padding-top:calc(16px + var(--safe-t));padding-bottom:calc(16px + var(--safe-b))}
+}
+@media(max-width:23rem) {
+  .mx-controls:has(.mx-primary)>button.mx-primary {font-size:12px;padding-inline:6px}
+  .mx-controls>[role=group]>button {width:38px}
+  .mx-tools button {width:40px}
+  .mx-heading>div:first-child {padding-right:160px}
+}
+@media(max-height:30rem) and (orientation:landscape) {
+  .mx-dock>div>button {flex-direction:row;justify-content:center;min-height:44px}
+}
+@media (max-width:79.99rem) {
+  html {scroll-padding-bottom:calc(5rem + var(--safe-b))}
+  .mx-dock:has(button:focus-visible) {outline-offset:-2px}
+}
+@media(max-width:47.99rem) {
+  .mx-agenda button>span:nth-child(2)>span:last-child {text-wrap:pretty}
+  .mx-overlay [aria-label="Chế độ nhận xét"] button {min-height:40px}
+  .mx-overlay summary {min-height:34px;align-content:center}
+  .mx-body button[aria-expanded] {min-height:48px}
+}

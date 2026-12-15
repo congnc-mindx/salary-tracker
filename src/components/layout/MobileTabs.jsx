@@ -14,7 +14,7 @@ export default function MobileTabs({ activeTab, setActiveTab }) {
     <>
     <nav
       aria-label="Điều hướng trên điện thoại"
-      className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-3 right-3 z-40 rounded-3xl bg-white p-2 shadow-2xl xl:hidden dark:bg-slate-900"
+      className="mx-dock fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-3 right-3 z-40 rounded-3xl bg-white p-2 shadow-2xl xl:hidden dark:bg-slate-900"
     >
       <div
         className="grid gap-1"
@@ -43,7 +43,7 @@ export default function MobileTabs({ activeTab, setActiveTab }) {
           );
         })}
         <button type="button" onClick={() => setMenuOpen(true)} aria-haspopup="dialog"
-          aria-label="Mở thêm trang" aria-expanded={menuOpen}
+          aria-current={moreActive ? "page" : undefined} aria-label="Mở thêm trang" aria-expanded={menuOpen}
           className={clsx("flex min-h-12 flex-col items-center justify-center gap-1 rounded-2xl px-1 py-2 text-xs font-black",
             moreActive ? "bg-brand-600 text-white" : "text-slate-500 dark:text-slate-300")}>
           <MoreHorizontal size={20} /><span>Thêm</span>

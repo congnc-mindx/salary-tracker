@@ -7,7 +7,7 @@ const tones = {
   orange: 'bg-orange-50 text-orange-700 dark:bg-orange-950 dark:text-orange-300',
 };
 export default function TimeBadge({ primary, secondary, tone = 'blue', date = false, label = false }) {
-  return <span className={`flex min-h-20 w-20 shrink-0 flex-col items-center justify-center gap-1 rounded-2xl px-2 py-3 text-center ${tones[tone] || tones.blue}`}>
+  return <span className={`mx-time flex min-h-20 w-20 shrink-0 flex-col items-center justify-center gap-1 rounded-2xl px-2 py-3 text-center ${tones[tone] || tones.blue}`}>
     <span className={`${date ? 'text-2xl' : label ? 'text-sm' : 'text-xs'} font-black tabular-nums leading-tight ${label ? 'whitespace-pre-line break-all' : 'whitespace-nowrap'}`}>{primary}</span>
     {secondary != null && <span className={"text-xs whitespace-nowrap font-black tabular-nums leading-tight"}>{secondary}</span>}
   </span>;

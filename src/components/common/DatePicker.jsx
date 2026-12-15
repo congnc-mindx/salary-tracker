@@ -131,7 +131,7 @@ export default function DatePicker({ label, value, onChange, min, max, range = f
           anchorRef={triggerRef}
           onClose={() => setOpen(false)}
           label={range ? "Chọn khoảng ngày" : "Chọn ngày"}
-          preferredWidth={range ? 360 : undefined}
+          preferredWidth={range ? 360 : 332}
         >
           <div className="p-1">
             {range && <p role="status" className="mb-2 text-center text-sm font-bold text-brand-500">{rangeStart ? `Từ ${formatDate(rangeStart)} · Chọn ngày kết thúc` : "Chọn ngày bắt đầu"}</p>}

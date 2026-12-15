@@ -6,7 +6,7 @@ export default function TimeSelect({
   onChange,
   options = [],
   disabled = false,
-  placeholder = "Chọn giờ bắt đầu",
+  placeholder = "Chọn giờ",
 }) {
   const normalizedOptions = options.map((option) =>
     typeof option === "string"

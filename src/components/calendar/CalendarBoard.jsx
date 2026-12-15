@@ -22,6 +22,12 @@ import {
   sortOverviewEvents,
 } from "../../hooks/useOverviewData";
 
+const markerColors = {5:"bg-violet-500",9:"bg-amber-500",14:"bg-rose-500"};
+function marker(item) {
+  if (item.kind === "holiday" || ["leave","covered"].includes(item.status)) return "bg-slate-400";
+  return item.kind === "class" ? markerColors[item.sessionNo] || "bg-emerald-500" : "bg-blue-500";
+}
+
 export default function CalendarBoard({
   selectedMonth,
   sessions = [],
@@ -36,6 +42,7 @@ export default function CalendarBoard({
   initialDate = null,
   onCloseDate,
 }) {
+  const [selectedId, setSelectedId] = useState(null);
   const [selectedDate, setSelectedDate] = useState(initialDate);
 
   const days = getDaysInMonth(selectedMonth);
@@ -78,7 +85,12 @@ export default function CalendarBoard({
     return items.sort(sortOverviewEvents);
   }
 
-  function closeDate() { setSelectedDate(null); onCloseDate?.(); }
+  const [pickedDay, pickDay] = useState(null);
+  const activeDay = days.includes(pickedDay) ? pickedDay : days.includes(overview.today)
+    ? overview.today : days.find(date => getDayItems(date).length) || days[0];
+  const agenda = detailsOnly ? [] : getDayItems(activeDay);
+
+  function closeDate() { setSelectedId(null); setSelectedDate(null); onCloseDate?.(); }
 
   function editHoliday(item) {
     const holiday = holidays.find((entry) => entry.id === item.holidayId);
@@ -183,14 +195,49 @@ export default function CalendarBoard({
   const visibleSelectedDate = selectedDate;
 
   const selectedItems = visibleSelectedDate
-    ? getDayItems(visibleSelectedDate)
+    ? getDayItems(visibleSelectedDate).filter(item => selectedId == null || item.id === selectedId)
     : [];
 
   return (
     <div className="space-y-3" style={{ "--calendar-weeks": weekCount }}>
       {!detailsOnly && <>
         {sessions.some(s=>s.status === "cancelled") && <details className="mb-3 rounded-xl border border-amber-500/40 p-3"><summary className="cursor-pointer font-bold text-amber-600">Buổi đã hủy · Khôi phục</summary><div className="mt-3 flex flex-wrap gap-3">{sessions.filter(s=>s.status === "cancelled").map(s=><Button key={s.key} variant="reviewSave" onClick={async()=>{if(await confirmAction(`Khôi phục ${s.courseCode} · buổi ${s.sessionNo} ngày ${formatDateVN(s.date)}?`))await updateSessionStatus(s.key, s.date < new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Ho_Chi_Minh"}) ? "confirmed" : "planned");}}>Khôi phục {s.courseCode} · buổi {s.sessionNo} · {formatDateVN(s.date)}</Button>)}</div></details>}
-<div className="overflow-hidden rounded-3xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
+<section className="space-y-4 md:hidden" aria-label="Lịch tháng trên điện thoại">
+  <div className="rounded-3xl border border-slate-200 bg-white px-1 py-3 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+    <div className="grid grid-cols-7 gap-y-1 text-center tabular-nums">
+      {weekdayLabels.map(label => <span key={label} className="py-1 text-xs font-bold text-slate-500 dark:text-slate-400">{label}</span>)}
+      {days.map((date,i) => {
+        const items = getDayItems(date);
+        const selected = date === activeDay;
+        return <button key={date} type="button" style={i===0 ? {gridColumnStart:blankCount+1} : undefined}
+          onClick={() => pickDay(date)} aria-pressed={selected} aria-current={date===overview.today?"date":undefined}
+          aria-label={`${formatDateVN(date)}, ${items.length} mục`}
+          className={`mx-auto flex h-12 w-full max-w-12 flex-col items-center justify-center gap-1 rounded-2xl text-sm font-semibold transition-colors ${selected ? "bg-brand-600 text-white" : date===overview.today ? "ring-1 ring-inset ring-brand-500" : "hover:bg-slate-100 dark:hover:bg-slate-800"}`}>
+          {Number(date.slice(-2))}
+          <span aria-hidden="true" className="flex h-1.5 gap-0.5">
+            {items.slice(0,4).map(item => <span key={item.id} className={`size-1.5 rounded-full ${selected ? "bg-white" : marker(item)}`}/>)}
+          </span>
+        </button>;
+      })}
+    </div>
+  </div>
+  <div className="flex items-center justify-between" aria-live="polite">
+    <h2 className="font-bold">{activeDay===overview.today ? "Hôm nay" : weekdayLabels[getMondayIndex(activeDay)]} · {formatDateVN(activeDay)}</h2>
+    <span className="text-sm text-slate-500 dark:text-slate-400">{agenda.length} mục</span>
+  </div>
+  <div className="space-y-2">
+    {agenda.map(item => <button key={item.id} type="button" onClick={()=>{setSelectedId(item.id);setSelectedDate(activeDay)}}
+      className="flex w-full items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3 text-left dark:border-slate-800 dark:bg-slate-900">
+      <span className={`shrink-0 rounded-xl px-2.5 py-3 text-sm font-bold tabular-nums ${getOverviewTone(item)}`}>{item.time || "Cả ngày"}</span>
+      <span className="min-w-0 flex-1 break-words"><strong className="block text-sm">{calendarEventTitle(item)}</strong>
+        <span className="text-xs text-slate-500 dark:text-slate-400">{item.kind==="class" ? [item.description,item.source?.campus].filter(Boolean).join(" · ") : item.description || item.title}</span>
+      </span>
+      <span aria-hidden="true" className="px-1 text-xl text-slate-400">›</span>
+    </button>)}
+    {!agenda.length && <p className="rounded-2xl border border-dashed border-slate-300 p-5 text-center text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">Không có lịch trong ngày này.</p>}
+  </div>
+</section>
+<div className="hidden md:block overflow-hidden rounded-3xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
         <div className="w-full">
           <div className="w-full min-w-0">
             <div className="grid grid-cols-7 border-b border-slate-200 dark:border-slate-700">
@@ -288,7 +335,7 @@ export default function CalendarBoard({
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
+      <div className="grid grid-cols-3 justify-items-start gap-y-2 px-1 md:flex md:flex-wrap md:items-center md:justify-center md:gap-x-5 text-xs font-semibold text-slate-500 dark:text-slate-400">
         <Legend color="bg-emerald-500" label="Lớp học" />
         <Legend color="bg-violet-500" label="Buổi 5" />
         <Legend color="bg-amber-500" label="Buổi 9" />
@@ -302,7 +349,7 @@ export default function CalendarBoard({
       {visibleSelectedDate && (
         <ModalShell
           title={`Lịch ngày ${formatDateVN(visibleSelectedDate)}`}
-          description={`${selectedItems.length} mục trong ngày`}
+          description={selectedId == null ? `${selectedItems.length} mục trong ngày` : undefined}
           onClose={closeDate}
         >
           <div className="space-y-3">

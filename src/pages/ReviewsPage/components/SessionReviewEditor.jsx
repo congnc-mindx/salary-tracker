@@ -173,7 +173,7 @@ export default function SessionReviewEditor({
       <fieldset
         disabled={busy}
         className={
-          "min-w-0 pt-4 " +
+          "min-w-0 pt-1 lg:pt-4 " +
           (!isTemplate ? "lg:grid lg:grid-cols-2 lg:gap-6" : "")
         }
       >

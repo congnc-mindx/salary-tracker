@@ -343,7 +343,7 @@ export default function ReconciliationPage({
 
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          <div className="mx-summary grid grid-cols-2 gap-3 xl:grid-cols-4">
             {[
               ["Bảng trung tâm", money(run.settlement?.gross ?? totals.source)],
               ["Công sau tạm giữ", money(ledger?.gross ?? totals.source-held)],

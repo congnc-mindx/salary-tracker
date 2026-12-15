@@ -11,7 +11,7 @@ import { extraTypeLabel, getExtraHours } from '../../utils/extra';
 import { money } from '../../utils/displayFormat';
 import { isPersonalHoliday } from '../../utils/holidays';
 
-const panel = 'min-w-0 rounded-3xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900';
+const panel = 'mx-agenda min-w-0 rounded-3xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900';
 const muted = 'text-xs text-slate-500 dark:text-slate-400';
 const link = 'min-h-11 rounded-lg px-2 py-2 text-left text-sm font-bold text-brand-700 hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-brand-500 dark:text-brand-300 dark:hover:bg-slate-800';
 
@@ -82,7 +82,7 @@ export default function OverviewAgenda({ overview, holidays, courses, calendarPr
   }
   const details = expanded && blocks[expanded];
   return <div className="space-y-5">
-    <div className="grid items-stretch gap-5 xl:grid-cols-2">
+    <div className="grid items-stretch gap-4 md:grid-cols-2">
       {block('day',4,'Không có ca dạy trong ngày này.',<>
         <button type="button" className={link} onClick={() => onOpenCalendar(agenda.target)}>Mở lịch dạy tháng {Number(agenda.target.slice(5,7))} →</button>
       </>)}

@@ -2,7 +2,7 @@ import {claimNotificationVisit} from "../../utils/notificationVisit";
 import {subscribeMoneyVisibility, getMoneyHidden, toggleMoneyVisibility} from "../../utils/displayFormat";
 import RelativeWeekBadge from "../common/RelativeWeekBadge";
 import { useState, useEffect, useSyncExternalStore } from "react";
-import { Eye, EyeOff, Bell, LoaderCircle, LogOut, Moon, Plus, Sun } from "lucide-react";
+import { CalendarCheck, Eye, EyeOff, Bell, LoaderCircle, LogOut, Moon, Plus, Sun } from "lucide-react";
 import MonthSwitcher from "../MonthSwitcher/MonthSwitcher";
 import ModalShell from "../common/ModalShell";
 import { currentMonthISO } from "../../utils/date";
@@ -95,7 +95,7 @@ export default function PageHeader({
 
   return (
     <>
-      <header className="mb-5 flex flex-col justify-between gap-4 xl:flex-row xl:flex-wrap xl:items-center">
+      <header className="mx-heading mb-5 flex flex-col justify-between gap-4 xl:flex-row xl:flex-wrap xl:items-center">
         <div className="min-w-0 xl:flex-1">
           <h1 className="text-2xl 2xl:text-3xl font-black text-slate-950 dark:text-slate-100">
             {title}
@@ -108,7 +108,7 @@ export default function PageHeader({
           )}
         </div>
 
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
+        <div className="mx-controls flex shrink-0 flex-wrap items-center gap-2">
           {showMonth && (
             <>
               <MonthSwitcher
@@ -118,10 +118,10 @@ export default function PageHeader({
 
               <button
                 type="button"
-                onClick={() => setSelectedMonth(currentMonth)}
+                aria-label="Tháng này" title="Tháng này" onClick={() => setSelectedMonth(currentMonth)}
                 className="rounded-2xl border border-slate-200 bg-white px-5 py-3 font-black text-slate-600 shadow-sm transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
               >
-                Tháng này
+                <CalendarCheck size={19} className="sm:hidden" /><span className="hidden sm:inline">Tháng này</span>
               </button>
             </>
           )}
@@ -130,13 +130,14 @@ export default function PageHeader({
             <button
               type="button"
               onClick={onAction}
-              className="flex items-center justify-center gap-2 rounded-2xl bg-brand-600 px-5 py-3 font-black text-white shadow-lg shadow-brand-200 transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 dark:shadow-none dark:focus-visible:ring-offset-slate-950"
+              className="mx-primary flex items-center justify-center gap-2 rounded-2xl bg-brand-600 px-5 py-3 font-black text-white shadow-lg shadow-brand-200 transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 dark:shadow-none dark:focus-visible:ring-offset-slate-950"
             >
               <Plus size={19} aria-hidden="true" />
               {actionLabel}
             </button>
           )}
 
+          <div className="mx-tools flex gap-2">
           <IconButton label={moneyHidden ? 'Hiện số tiền' : 'Ẩn số tiền khi giới thiệu web'} onClick={toggleMoneyVisibility}>
             {moneyHidden ? <EyeOff size={20} className="text-violet-500" /> : <Eye size={20} />}
           </IconButton>
@@ -172,6 +173,7 @@ export default function PageHeader({
               <LogOut size={20} aria-hidden="true" />
             </IconButton>
           )}
+          </div>
         </div>
       </header>
 
