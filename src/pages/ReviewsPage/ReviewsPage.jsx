@@ -77,7 +77,6 @@ export default function ReviewsPage({
           userId={userId}
           courses={courses}
           sessions={sessions}
-          onSaveTemplate={onSaveSessionTemplate}
           onComplete={onCompleteSessionReview}
           onSave={onSaveSessionReview}
         />
@@ -103,8 +102,7 @@ export default function ReviewsPage({
 
               </div>
               <p className="my-3 text-sm text-slate-500 dark:text-slate-400">
-                {subjectLabel(course.subject, catalog) || "Chưa chọn học phần"} ·{" "}
-                {course.finalReview ? "Đã lưu nhận xét" : "Chưa lưu nhận xét"}
+                {subjectLabel(course.subject, catalog) || "Chưa chọn học phần"}
               </p>
               {getFinalSession(course, sessions) && (
                 <p className="mb-3 text-sm">
@@ -152,20 +150,7 @@ export default function ReviewsPage({
             editor.course ? templates[editor.course.subject] : undefined
           }
           onClose={() => setEditor(null)}
-          onSave={(value) =>
-            editor.subject
-              ? onSaveTemplate(editor.subject, value)
-              : onSaveCourse(
-                  {
-                    finalReview: {
-                      ...value,
-                      subject: editor.course.subject || "",
-                      savedAt: Date.now(),
-                    },
-                  },
-                  editor.course.id,
-                )
-          }
+          onSave={editor.subject ? value => onSaveTemplate(editor.subject, value) : undefined}
         />
       )}
     </section>

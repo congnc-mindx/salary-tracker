@@ -14,7 +14,6 @@ export default function SessionReviewsPanel({
   sessions,
   onSave,
   onComplete,
-  onSaveTemplate,
 }) {
   const now = useNow(15_000);
   const [limit, setLimit] = useState(6);
@@ -48,7 +47,6 @@ export default function SessionReviewsPanel({
             key={`${item.course.id}-${item.session.sessionNo}`}
             userId={userId}
             item={item}
-            onSaveTemplate={onSaveTemplate}
             onSave={onSave}
             onComplete={complete}
           />

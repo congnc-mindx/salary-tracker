@@ -8,6 +8,7 @@ export default function ModalShell({
   title,
   description,
   headerRight,
+  wrapActions = false,
   children,
   onClose,
   busy = false,
@@ -130,7 +131,7 @@ export default function ModalShell({
             )}
           </div>
 
-          {headerRight && <div className="min-w-0 max-w-full sm:ml-auto">{headerRight}</div>}
+          {headerRight && <div className={wrapActions ? "order-last w-full min-w-0 lg:order-none lg:ml-auto lg:w-auto" : "min-w-0 max-w-full sm:ml-auto"}>{headerRight}</div>}
           <button
             ref={closeButtonRef}
             type="button"

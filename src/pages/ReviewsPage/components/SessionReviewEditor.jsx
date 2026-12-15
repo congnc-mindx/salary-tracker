@@ -19,7 +19,6 @@ export default function SessionReviewEditor({
   template,
   isTemplate = false,
   onSave,
-  onSaveTemplate,
   onClose,
 }) {
   const catalog = useSubjectCatalog();
@@ -42,18 +41,14 @@ export default function SessionReviewEditor({
     }));
     setMessage("");
   }
-  async function save(status = "draft") {
+  async function save() {
     if (busy) return;
     if (!value.content.trim()) {
       setMessage("Hãy nhập nội dung buổi học.");
       return;
     }
-    if (status === "sent" && !value.comments.trim()) {
-      setMessage("Hãy nhập nhận xét học sinh trước khi đánh dấu đã gửi.");
-      return;
-    }
     setBusy(true);
-    const next = { ...value, status };
+    const next = { ...value, status: "draft" };
     try {
       if (await onSave(next)) {
         setValue(next);
@@ -70,47 +65,18 @@ export default function SessionReviewEditor({
   async function copy() {
     if (busy || !value.content.trim()) return;
     setBusy(true);
-    const next = { ...value, status: "draft" };
+    setMessage("");
     let copied = false;
     try {
       await navigator.clipboard.writeText(output);
       copied = true;
-      if (await onSave(next)) {
-        setValue(next);
-        setBaseline(JSON.stringify(next));
-        notify("Đã sao chép và lưu nháp.");
-      } else
-        setMessage(
-          "Đã sao chép nhưng chưa lưu được nháp. Hãy bấm Lưu nháp để thử lại.",
-        );
+      if (!await onSave(value, true)) throw new Error();
+      notify("Đã sao chép và hoàn thành nhận xét.");
+      onClose();
     } catch {
-      setMessage(
-        copied
-          ? "Đã sao chép nhưng lưu nháp thất bại. Nội dung vẫn được giữ, hãy thử lưu lại."
-          : "Không sao chép được; chưa lưu nháp. Bạn có thể sao chép thủ công ở ô xem trước rồi bấm Lưu nháp.",
-      );
-    } finally {
-      setBusy(false);
-    }
-  }
-  async function updateTemplate() {
-    if (busy || !onSaveTemplate || !value.content.trim()) return;
-    if (
-      !await confirmAction(
-        `Cập nhật mẫu ${subjectLabel(subject, catalog)} · Buổi ${sessionNo} bằng nội dung và bài tập đang soạn? Mẫu dùng chung cho các lớp; không lưu nhận xét riêng của học sinh vào mẫu.`,
-      )
-    )
-      return;
-    setBusy(true);
-    try {
-      const ok = await onSaveTemplate({
-        content: value.content,
-        homework: hasHomework(value.subject, catalog) ? value.homework : "",
-      });
-      if (ok) notify("Đã cập nhật mẫu chung.");
-      else setMessage("Chưa cập nhật được mẫu. Nội dung đang soạn vẫn được giữ.");
-    } catch {
-      setMessage("Cập nhật mẫu thất bại. Hãy thử lại.");
+      setMessage(copied
+        ? "Đã sao chép nhưng chưa lưu được. Bấm Sao chép để thử lại."
+        : "Không thể sao chép. Hãy kiểm tra quyền truy cập bộ nhớ tạm rồi thử lại.");
     } finally {
       setBusy(false);
     }
@@ -150,6 +116,7 @@ export default function SessionReviewEditor({
   );
   return (
     <ModalShell
+      wrapActions={!isTemplate}
       wide={!isTemplate}
       title={title}
       busy={busy}
@@ -162,11 +129,10 @@ export default function SessionReviewEditor({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap gap-2">
             {!isTemplate && <Button variant="reviewLoad" disabled={busy || !template} onClick={reloadTemplate} title="Lấy nội dung và bài tập từ mẫu">Lấy mẫu</Button>}
-            {!isTemplate && onSaveTemplate && <Button variant="reviewUpdate" disabled={busy || !value.content.trim()} onClick={updateTemplate} title="Cập nhật mẫu chung của học phần và buổi này">Cập nhật</Button>}
-            <Button variant="reviewSave" disabled={busy || !value.content.trim()} onClick={() => save(value.status === "sent" ? "sent" : "draft")}>
+            <Button variant="reviewSave" disabled={busy || !value.content.trim()} onClick={() => save()}>
               {busy ? "Đang xử lý…" : isTemplate ? "Lưu mẫu" : "Lưu nháp"}
             </Button>
-            {!isTemplate && <Button variant="primary" disabled={busy || !value.content.trim()} onClick={copy} title="Sao chép toàn bộ và lưu nháp">Sao chép</Button>}
+            {!isTemplate && <Button variant="primary" disabled={busy || !value.content.trim()} onClick={copy} title="Sao chép và hoàn thành nhận xét">Sao chép</Button>}
           </div>
           {!isTemplate && (
             <div
@@ -194,7 +160,7 @@ export default function SessionReviewEditor({
           )}
         </div>
       }
-      footer={
+      footer={(message || dirty) && (
         <p
           role="status"
           aria-live="polite"
@@ -202,7 +168,7 @@ export default function SessionReviewEditor({
         >
           {message || (dirty ? "Có thay đổi chưa lưu" : "")}
         </p>
-      }
+      )}
     >
       <fieldset
         disabled={busy}
@@ -228,7 +194,7 @@ export default function SessionReviewEditor({
               )}
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Mỗi bạn một đoạn. Khi chép, tự thêm dấu “-” và lưu nháp.
+                  Mỗi bạn một đoạn. Sao chép sẽ đánh dấu buổi học đã hoàn thành.
                 </p>
               </div>
             </div>
@@ -281,12 +247,6 @@ export default function SessionReviewEditor({
               "min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-950"
             }
           >
-            <div className="mb-3 flex items-center justify-between gap-2">
-              <h3 className="text-sm font-black">Bản gửi phụ huynh</h3>
-              <span className="text-[11px] text-slate-400">
-                Cập nhật khi bạn nhập
-              </span>
-            </div>
             <textarea
               readOnly
               aria-label="Nội dung sao chép"

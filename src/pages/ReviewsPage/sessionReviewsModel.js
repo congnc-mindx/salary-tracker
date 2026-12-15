@@ -55,3 +55,23 @@ export function getSuggestedSession(sessions, reviews, today) {
   );
   return due.at(-1) || eligible.find((s) => s.date > today) || eligible.at(-1);
 }
+
+// Only lesson material is shared across classes. Read the latest template before merging.
+export function fillMissingTemplate(existing = {}, review, catalog) {
+  const patch = {};
+  for (const field of ["content", "homework"]) {
+    if (field === "homework" && !hasHomework(review.subject, catalog)) continue;
+    if (!existing[field]?.trim() && review[field]?.trim()) patch[field] = review[field];
+  }
+  return Object.keys(patch).length
+    ? { content: "", homework: "", ...existing, ...patch }
+    : null;
+}
+
+export function reviewCompletion(previous, copied, now) {
+  const completed = previous?.completed ?? previous?.status === "sent";
+  return {
+    completed: copied || completed,
+    completedAt: copied && !completed ? now : previous?.completedAt ?? null,
+  };
+}

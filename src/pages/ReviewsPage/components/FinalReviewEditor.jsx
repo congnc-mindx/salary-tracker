@@ -27,7 +27,7 @@ export default function FinalReviewEditor({
   const dirty = fingerprint(value) !== baseline;
   async function close() {
     if (busy) return;
-    if (dirty && !await confirmAction("Bỏ các thay đổi chưa lưu?")) return;
+    if (dirty && !await confirmAction(isTemplate ? "Bỏ các thay đổi chưa lưu?" : "Đóng và bỏ phần chỉnh sửa chưa sao chép?")) return;
     onClose();
   }
   async function save() {
@@ -44,7 +44,7 @@ export default function FinalReviewEditor({
       });
       if (success) {
         setBaseline(fingerprint(value));
-        notify(isTemplate ? "Đã lưu mẫu." : "Đã lưu nháp.");
+        notify("Đã lưu mẫu.");
         onClose();
       } else setMessage("Chưa lưu được. Nội dung đang nhập vẫn được giữ lại.");
     } catch {
@@ -53,9 +53,15 @@ export default function FinalReviewEditor({
       setBusy(false);
     }
   }
-  async function copy(text) {
+  async function copy(key) {
     try {
-      await navigator.clipboard.writeText(text);
+      await navigator.clipboard.writeText(value[key].trim());
+      setMessage("");
+      setBaseline(previous => {
+        const fields = JSON.parse(previous);
+        fields[key === "learning" ? 0 : 1] = value[key];
+        return JSON.stringify(fields);
+      });
       notify("Đã sao chép.");
     } catch {
       setMessage(
@@ -65,10 +71,11 @@ export default function FinalReviewEditor({
   }
   return (
     <ModalShell
+      wrapActions={!isTemplate}
       wide={!isTemplate}
       headerRight={
         <div className="flex flex-wrap items-center gap-2">
-        <Button variant="reviewSave" disabled={busy} onClick={save}>{isTemplate ? "Lưu mẫu" : "Lưu nháp"}</Button>
+        {isTemplate && <Button variant="reviewSave" disabled={busy} onClick={save}>Lưu mẫu</Button>}
         {!isTemplate && (
           <fieldset
             disabled={busy}
@@ -87,22 +94,22 @@ export default function FinalReviewEditor({
                 )
                   return;
                 setValue({ ...EMPTY_REVIEW, ...template });
-                notify("Đã lấy mẫu. Bấm Lưu nháp để giữ bản mới.");
+                notify("Đã lấy mẫu.");
               }}
             >
               Lấy mẫu
             </Button>
             <Button
-              variant="primary"
+              variant="reviewUpdate"
               disabled={!value.learning.trim()}
-              onClick={() => copy(value.learning.trim())}
+              onClick={() => copy("learning")}
             >
               Chép kiến thức
             </Button>
             <Button
-              variant="primary"
+              variant="reviewSave"
               disabled={!value.recommendation.trim()}
-              onClick={() => copy(value.recommendation.trim())}
+              onClick={() => copy("recommendation")}
             >
               Chép đề xuất
             </Button>

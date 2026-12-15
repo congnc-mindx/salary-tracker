@@ -1,3 +1,4 @@
+import { fillMissingTemplate, reviewCompletion } from "../pages/ReviewsPage/sessionReviewsModel";
 import { changeSalaryHistory } from "../utils/salaryHistory";
 import { expiredReviewPatch } from "../pages/ReviewsPage/reviewRetention";
 import { configureCampusCodes, getCampusCode, getCampusPayrollCodes, normalizeSearch } from "../utils/courseDisplay";
@@ -424,7 +425,7 @@ export default function useIncomeData(userId) {
     });
   }
 
-  function saveSessionReview(courseId, sessionNo, value) {
+  function saveSessionReview(courseId, sessionNo, value, copied = false) {
     return perform(async (db) => {
       if (
         !Number.isInteger(sessionNo) ||
@@ -448,8 +449,7 @@ export default function useIncomeData(userId) {
           throw new Error("Số buổi vượt quá thời lượng khóa học.");
         const previous = current.sessionReviews?.[sessionNo];
         const review = cleanData({
-          completed: previous?.completed ?? previous?.status === "sent",
-          completedAt: previous?.completedAt ?? null,
+          ...reviewCompletion(previous, copied, Date.now()),
           content: value.content,
           comments: value.comments,
           homework: value.homework,
@@ -476,6 +476,18 @@ export default function useIncomeData(userId) {
           throw new Error(
             "Nhận xét của lớp quá dài. Hãy rút gọn nội dung trước khi lưu.",
           );
+        if (value.subject && /^[A-Za-z0-9_-]{1,80}$/.test(value.subject) &&
+            (!current.subject || current.subject === value.subject)) {
+          const templateRef = record(db, "settings", `sessionTemplates_${value.subject}`);
+          const templates = (await transaction.get(templateRef)).data()?.sessions || {};
+          const filled = fillMissingTemplate(templates[sessionNo], value, getCatalog(settings));
+          if (filled) {
+            const sessions = { ...templates, [sessionNo]: { ...filled, updatedAt: Date.now() } };
+            if (new TextEncoder().encode(JSON.stringify(sessions)).length > 750000)
+              throw new Error("Kho mẫu học phần quá dài. Hãy rút gọn nội dung.");
+            transaction.set(templateRef, { sessions }, { merge: true });
+          }
+        }
         transaction.update(reference, { sessionReviews });
       });
     });
