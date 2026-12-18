@@ -116,7 +116,7 @@ export default function DatePicker({ label, value, onChange, min, max, range = f
         onClick={toggleCalendar}
         className="flex w-full items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-left font-bold text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
       >
-        <span id={`${id}-value`}>{range ? `${formatDate(value)} → ${formatDate(endValue)}` : formatDate(value)}</span>
+        <span id={`${id}-value`}>{range && value !== endValue ? `${formatDate(value)} → ${formatDate(endValue)}` : formatDate(value)}</span>
 
         <CalendarDays
           size={20}
@@ -224,6 +224,12 @@ export default function DatePicker({ label, value, onChange, min, max, range = f
               })}
             </div>
 
+            {range && rangeStart && (
+              <button type="button" onClick={() => selectDate(rangeStart)}
+                className="mt-2 min-h-11 w-full rounded-xl bg-brand-50 text-sm font-bold text-brand-700 dark:bg-brand-950 dark:text-brand-200">
+                Chỉ nghỉ ngày {formatDate(rangeStart)}
+              </button>
+            )}
             {min && max && (
               <p className="mt-3 border-t border-slate-100 pt-3 text-center text-xs font-semibold text-slate-500 dark:border-slate-800 dark:text-slate-400">
                 Từ {formatDate(min)} đến {formatDate(max)}

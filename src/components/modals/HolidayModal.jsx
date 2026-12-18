@@ -1,8 +1,9 @@
 import { useRef, useState } from "react";
-import { Save } from "lucide-react";
+import { CalendarClock, GraduationCap, Save, UserRound, UsersRound } from "lucide-react";
 
 import ModalShell from "../common/ModalShell";
-import Field from "../common/Field";
+import { mergeCampuses, normalizeCampus } from "../../utils/campuses";
+import { getCourseTitle } from "../../utils/courseDisplay";
 import SelectField from "../common/SelectField";
 import DatePicker from "../common/DatePicker";
 
@@ -17,6 +18,32 @@ import {
 
 import { extraTitle } from "../../utils/extra";
 import { generateAllSchedules } from "../../services/income";
+
+const missingCampus = "Chưa có cơ sở";
+const campusOf = course => normalizeCampus(course.campus) || missingCampus;
+const choices = [
+  {value: "postpone", text: "Lùi buổi", icon: CalendarClock},
+  {value: "covered", text: "Dạy thay", icon: UsersRound},
+];
+
+function Decision({label, value, onChange, batch = false}) {
+  return (
+    <div role="group" aria-label={label} className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-950/70">
+      {choices.map(({value: action, text, icon: Icon}) => (
+        <button key={action} type="button" aria-pressed={value === action}
+          onClick={() => onChange(action)}
+          className={`flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-1 text-xs font-bold transition-colors sm:min-h-10 sm:px-3 sm:text-sm ${value !== action
+            ? "text-slate-600 hover:bg-slate-200 dark:text-slate-300 dark:hover:bg-slate-800"
+            : action === "postpone"
+              ? "bg-white text-brand-700 shadow-sm dark:bg-blue-950 dark:text-blue-200"
+              : "bg-white text-emerald-700 shadow-sm dark:bg-emerald-950 dark:text-emerald-200"}`}>
+          <Icon size={16} aria-hidden="true" />
+          {batch ? (action === "covered" ? "Dạy thay tất cả" : "Lùi tất cả") : text}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 export default function HolidayModal({
   holiday = null,
@@ -45,6 +72,16 @@ export default function HolidayModal({
       : initialSession?.courseId || "",
   );
 
+  const byId = new Map(courses.map(course => [course.id, course]));
+  const [campusFilter, setCampusFilter] = useState("");
+  const campus = byId.has(courseId) ? campusOf(byId.get(courseId)) : campusFilter;
+  const campuses = mergeCampuses(courses.map(course => course.campus))
+    .map(name => ({label: name, value: normalizeCampus(name)}));
+  if (courses.some(course => !normalizeCampus(course.campus))) {
+    campuses.push({label: missingCampus, value: missingCampus});
+  }
+  const matching = courses.filter(course => campusOf(course) === campus)
+    .sort((a,b) => String(a.code ?? "").localeCompare(String(b.code ?? ""), "vi", {numeric:true}));
   const [startDate, setStartDate] = useState(
     holiday?.startDate || initialSession?.date || todayISO(),
   );
@@ -163,185 +200,138 @@ export default function HolidayModal({
     }
   }
 
+  const personal = kind === "personal";
+  const covered = affected.filter(item => item.action === "covered").length;
+  const common = covered === 0 ? "postpone" : covered === affected.length ? "covered" : null;
+  const byDate = new Map();
+  for (const item of affected) {
+    if (!byDate.has(item.date)) byDate.set(item.date, []);
+    byDate.get(item.date).push(item);
+  }
+
   return (
     <ModalShell
       title={holiday ? "Chỉnh sửa ngày nghỉ" : "Thêm ngày nghỉ"}
       onClose={onClose}
+      busy={saving}
+      maxWidth="max-w-2xl"
+      footer={<>
+        {error && <p role="alert" className="mb-2 text-sm text-red-600 dark:text-red-400">{error}</p>}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          {personal && affected.length > 0 && (
+            <p role="status" className="flex flex-col gap-0.5 text-xs font-semibold sm:flex-row sm:gap-4 sm:text-sm">
+              <span className="text-brand-700 dark:text-blue-300">{affected.length-covered} buổi lùi</span>
+              <span className="text-emerald-700 dark:text-emerald-300">{covered} buổi dạy thay</span>
+            </p>
+          )}
+          <button type="button" onClick={submit} disabled={saving || Boolean(validation || previewError)}
+            className="ml-auto flex min-h-12 items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 text-sm font-bold text-white transition-colors hover:bg-brand-hover disabled:opacity-50 only:w-full">
+            <Save size={17} />{saving ? "Đang lưu…" : holiday ? "Lưu thay đổi" : "Lưu ngày nghỉ"}
+          </button>
+        </div>
+      </>}
     >
       <fieldset disabled={saving} className="min-w-0 space-y-4">
-        <div className="grid gap-4 sm:grid-cols-2">
-        <SelectField
-          label="Loại nghỉ"
-          value={kind}
-          onChange={setKind}
-          options={[
-            { value: "personal", label: "Tôi nghỉ" },
-            { value: "class", label: "Một lớp nghỉ" },
-          ]}
-        />
-
-        {kind === "class" && (
-          <SelectField
-            label="Lớp nghỉ"
-            value={courseId}
-            onChange={setCourseId}
-            options={[
-              {
-                value: "",
-                label: "Chọn lớp",
-                disabled: true,
-              },
-              ...courses.map((course) => ({
-                value: course.id,
-                label: `${course.code}${
-                  course.campus ? ` · ${course.campus}` : ""
-                }`,
-              })),
-            ]}
-          />
-        )}
-
+        <div role="group" aria-label="Loại nghỉ" className="grid grid-cols-2 gap-1 rounded-2xl border border-slate-200 bg-slate-100 p-1 dark:border-slate-800 dark:bg-slate-950/60">
+          {[
+            ["personal","Tôi nghỉ",UserRound],
+            ["class","Lớp nghỉ",GraduationCap],
+          ].map(([id,title,Icon]) => (
+            <button key={id} type="button" aria-pressed={kind===id}
+              onClick={() => {setKind(id); setError("");}}
+              className="flex min-h-11 items-center justify-center gap-2 rounded-xl text-sm font-bold text-slate-600 aria-pressed:bg-brand-600 aria-pressed:text-white dark:text-slate-300 dark:aria-pressed:text-white">
+              <Icon size={18}/>{title}
+            </button>
+          ))}
         </div>
-        <DatePicker
-          label="Khoảng ngày nghỉ"
-          range
-          value={startDate}
-          endValue={endDate}
-          onChange={(start, end) => { setStartDate(start); setEndDate(end); }}
-        />
-
-        <Field
-          label="Ghi chú — không bắt buộc"
-          value={note}
-          onChange={setNote}
-          placeholder="VD: Về quê, việc cá nhân, lớp xin nghỉ..."
-        />
-
-        <div className="rounded-2xl border border-slate-200 p-4 dark:border-slate-700">
-          <p className="font-black text-slate-900 dark:text-slate-100">
-            Lịch bị ảnh hưởng
+        {!personal && (
+          <div className="grid grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-2 sm:gap-4">
+            <SelectField label="Cơ sở" value={campus} placeholder="Chọn cơ sở"
+              options={campuses} disabled={!campuses.length}
+              onChange={value => {
+                if (value !== campus) {
+                  setCampusFilter(value);
+                  setCourseId("");
+                  setError("");
+                }
+              }}/>
+            <SelectField label="Lớp nghỉ" value={courseId} placeholder="Chọn lớp"
+              disabled={!campus || !matching.length}
+              onChange={value => {setCourseId(value); setError("");}}
+              options={matching.map(course => ({
+                value:course.id,
+                label:matching.some(other => other.id !== course.id && other.code === course.code)
+                  ? [course.code,course.startTime,course.startDate && formatDateVN(course.startDate)].filter(Boolean).join(" · ") : course.code,
+              }))}/>
+          </div>
+        )}
+        <div className="grid gap-3 sm:grid-cols-[1.2fr_1fr]">
+          <DatePicker label="Khoảng ngày nghỉ" range value={startDate} endValue={endDate}
+            onChange={(start,end) => {setStartDate(start); setEndDate(end); setError("");}}/>
+          <label className="block min-w-0">
+            <span className="mb-2 block font-bold text-slate-700 dark:text-slate-200">Ghi chú <span className="text-xs font-normal text-slate-500 dark:text-slate-400">(tuỳ chọn)</span></span>
+            <input aria-label="Ghi chú" value={note} onChange={e=>setNote(e.target.value)}
+              placeholder="Lý do nghỉ"
+              className="min-h-12 w-full rounded-2xl border border-slate-200 bg-white px-3 sm:min-h-[50px] dark:border-slate-700 dark:bg-slate-800"/>
+          </label>
+        </div>
+        {!personal && !courseId ? (
+          <p className="rounded-xl bg-slate-100 p-4 text-sm text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+            {!courses.length ? "Chưa có lớp học." : campus ? "Chọn lớp để xem buổi học bị ảnh hưởng." : "Chọn cơ sở để xem các lớp tại đó."}
           </p>
-
-          {validation || previewError ? (
-            <p className="mt-2 text-sm text-amber-700 dark:text-amber-300">
-              {validation || previewError}
-            </p>
-          ) : (
-            <>
-              <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-                {affected.length} buổi lớp · {affectedExtras.length} lịch phát
-                sinh
-              </p>
-
-              {kind === "personal" && affected.length > 0 && (
-                <div className="mt-3 flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={() => applyAll("postpone")}
-                    className="rounded-xl bg-slate-100 px-3 py-2 text-xs font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-200"
-                  >
-                    Lùi tất cả buổi
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => applyAll("covered")}
-                    className="rounded-xl bg-brand-50 px-3 py-2 text-xs font-bold text-brand-700 dark:bg-brand-950 dark:text-brand-300"
-                  >
-                    Tất cả có người thay
-                  </button>
-                </div>
-              )}
-
-              <div className="mt-3 max-h-72 space-y-3 overflow-y-auto">
-                {affected.map((item) => {
-                  const key = holidayKey(item.courseId, item.date);
-
-                  return (
-                    <div
-                      key={key}
-                      className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800"
-                    >
-                      <p className="font-bold text-slate-900 dark:text-slate-100">
-                        {item.courseCode} · Buổi {item.sessionNo}
-                      </p>
-
-                      <p className="mb-3 mt-1 text-sm text-slate-500 dark:text-slate-400">
-                        {formatDateVN(item.date)} · {item.startTime}
-                      </p>
-
-                      {kind === "personal" ? (
-                        <SelectField
-                          label="Cách xử lý"
-                          value={decisions[key] || "postpone"}
-                          onChange={(value) =>
-                            setDecisions((previous) => ({
-                              ...previous,
-                              [key]: value,
-                            }))
-                          }
-                          options={[
-                            {
-                              value: "postpone",
-                              label: "Lùi buổi học",
-                            },
-                            {
-                              value: "covered",
-                              label: "Có người dạy thay",
-                            },
-                          ]}
-                        />
-                      ) : (
-                        <p className="text-sm font-bold text-amber-700 dark:text-amber-300">
-                          {item.nextDate ? `Học lại: ${formatDateVN(item.nextDate)} · Tiền công dự kiến chuyển theo ngày mới` : "Lùi buổi sang lịch học tiếp theo"}
-                        </p>
-                      )}
-                    </div>
-                  );
-                })}
-
-                {affectedExtras.map((item) => (
-                  <div
-                    key={item.id}
-                    className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800"
-                  >
-                    <p className="font-bold text-slate-900 dark:text-slate-100">
-                      {extraTitle(item)}
-                    </p>
-                    <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                      {formatDateTimeVN(item.datetime)}
-                    </p>
-                    <p className="mt-2 text-sm font-bold text-rose-700 dark:text-rose-300">
-                      Không tính lương · Không tự dời lịch
-                    </p>
-                  </div>
-                ))}
+        ) : validation || previewError ? (
+          <p role="alert" className="text-sm text-amber-700 dark:text-amber-300">{validation || previewError}</p>
+        ) : (
+          <section className="space-y-3 border-t border-slate-200 pt-4 dark:border-slate-700">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h4 className="font-bold">Lịch bị ảnh hưởng</h4>
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                {affected.length} buổi học{affectedExtras.length > 0 && ` · ${affectedExtras.length} lịch phát sinh`}
+              </span>
+            </div>
+            {personal && affected.length > 1 && (
+              <Decision batch label="Áp dụng cho tất cả buổi học" value={common} onChange={applyAll}/>
+            )}
+            {[...byDate].map(([date, items]) => (
+              <div key={date}>
+                {startDate !== endDate && <h5 className="mb-2 text-sm font-bold text-slate-500 dark:text-slate-400">{formatDateVN(date)}</h5>}
+                <ul className="divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white px-3 dark:divide-slate-700 dark:border-slate-700 dark:bg-slate-800/50">
+                  {items.map(item => {
+                    const key = holidayKey(item.courseId,item.date);
+                    const title = getCourseTitle(byId.get(item.courseId)) || item.courseCode;
+                    return (
+                      <li key={key} className="grid items-center gap-2 py-3 sm:py-2 sm:grid-cols-[minmax(0,1fr)_16rem]">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <span className="shrink-0 rounded-lg bg-slate-100 px-2 py-2 text-sm font-bold tabular-nums dark:bg-slate-900">{item.startTime}</span>
+                          <div className="min-w-0">
+                            <p className="text-sm font-bold">{title} <span className="whitespace-nowrap text-xs font-medium text-slate-500 dark:text-slate-400">· Buổi {item.sessionNo}</span></p>
+                            {personal && item.nextDate && <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Học lại {formatDateVN(item.nextDate)}</p>}
+                          </div>
+                        </div>
+                        {personal ? (
+                          <Decision label={`${title} · ${item.startTime} · ${formatDateVN(date)}`} value={item.action}
+                            onChange={action => setDecisions(prev => ({...prev,[key]:action}))}/>
+                        ) : (
+                          <p className="text-sm font-semibold text-brand-700 sm:text-right dark:text-brand-300">
+                            {item.nextDate ? `Học lại ${formatDateVN(item.nextDate)}` : "Lùi sang buổi học tiếp theo"}
+                          </p>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
               </div>
-
-              {!affected.length && !affectedExtras.length && (
-                <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-                  Không có lịch bị ảnh hưởng thêm trong khoảng này.
-                </p>
-              )}
-            </>
-          )}
-        </div>
-
-        {error && (
-          <p role="alert" className="text-sm text-red-600 dark:text-red-400">
-            {error}
-          </p>
+            ))}
+            {affectedExtras.length > 0 && (
+              <div className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950/50 dark:text-amber-200">
+                <p className="font-bold">Lịch phát sinh</p>
+                <p className="mb-2 text-xs">Không tính lương · Không tự dời lịch</p>
+                {affectedExtras.map(item => <p key={item.id} className="py-1">{formatDateTimeVN(item.datetime)} · {extraTitle(item)}</p>)}
+              </div>
+            )}
+            {!affected.length && !affectedExtras.length && <p className="text-sm text-slate-500 dark:text-slate-400">Không có lịch trong khoảng ngày đã chọn.</p>}
+          </section>
         )}
-
-        <button
-          type="button"
-          onClick={submit}
-          disabled={saving || Boolean(validation || previewError)}
-          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-brand-600 px-4 py-4 font-black text-white hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
-        >
-          <Save size={18} />
-          {saving ? "Đang lưu..." : holiday ? "Lưu thay đổi" : "Lưu ngày nghỉ"}
-        </button>
       </fieldset>
     </ModalShell>
   );
