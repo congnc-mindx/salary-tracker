@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
@@ -44,14 +45,36 @@ jobs:
           VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
           VITE_FIREBASE_OWNER_UID: ${{ vars.VITE_FIREBASE_OWNER_UID }}
 
+      - name: Check build output
+        run: test -s dist/index.html
+
       - name: Setup Pages
         uses: actions/configure-pages@v6
 
       - name: Upload dist
         uses: actions/upload-pages-artifact@v5
         with:
+          name: github-pages
           path: ./dist
+
+      - name: Wait for GitHub Pages artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in {1..7}; do
+            if count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=github-pages" \
+              --jq '[.artifacts[] | select(.name == "github-pages" and .expired == false)] | length'); then
+              echo "Attempt $attempt/7: $count active github-pages artifact(s)"
+              if [[ "$count" == 1 ]]; then exit 0; fi
+            else
+              echo "::warning::Unable to check artifacts via the Actions API."
+            fi
+            if [[ "$attempt" != 7 ]]; then sleep 5; fi
+          done
+          echo "::warning::Could not confirm a single artifact. Trying deploy-pages directly."
 
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages
