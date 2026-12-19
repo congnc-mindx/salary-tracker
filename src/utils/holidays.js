@@ -81,7 +81,11 @@ export function getHolidayEffect(date, courseId, holidays) {
   };
 }
 
-export function getExtraHoliday(item, holidays) {
+export function extraSlotKey(item) {
+  return JSON.stringify([item.id, item.datetime]);
+}
+
+export function getExtraHoliday(item, holidays, includeKept = false) {
   const start = new Date(item.datetime).getTime();
   const end = start + getExtraHours(item) * 60 * 60 * 1000;
 
@@ -92,6 +96,9 @@ export function getExtraHoliday(item, holidays) {
   return (
     holidays.find((holiday) => {
       if (!isPersonalHoliday(holiday)) return false;
+
+      if (!includeKept && item.id && Array.isArray(holiday.keptExtraSlots) &&
+          holiday.keptExtraSlots.includes(extraSlotKey(item))) return false;
 
       const leaveStart = parseDate(holiday.startDate).getTime();
 

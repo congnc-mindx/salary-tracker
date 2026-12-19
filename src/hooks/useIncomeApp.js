@@ -129,7 +129,7 @@ export default function useIncomeApp(userId) {
       ? getExtraHoliday(previous, data.holidays)
       : null;
 
-    const nextLeave = getExtraHoliday(payload, data.holidays);
+    const nextLeave = getExtraHoliday({ ...payload, id }, data.holidays);
 
     // Cho sửa ghi chú của lịch cũ đang nghỉ.
     // Chặn tạo mới, chuyển giờ hoặc chuyển ngày vào khoảng nghỉ.
