@@ -1,3 +1,9 @@
+import CourseModal from "../../components/modals/CourseModal";
+import { useSubjectCatalog } from "../ReviewsPage/SubjectCatalogContext";
+import { planNextCourse } from "./progression";
+import { todayISO } from "../../utils/date";
+import { notify } from "../../components/common/feedback";
+import { getCourseTitle } from "../../utils/courseDisplay";
 import useNow from "../../hooks/useNow";
 import EmptyState from "../../components/common/EmptyState";
 import { useEffect, useMemo, useState } from "react";
@@ -19,6 +25,9 @@ const EMPTY_LIST = [];
 
 export default function ClassesPage({
   selectedMonth,
+  onSelectMonth,
+  campuses: availableCampuses,
+  holidays = EMPTY_LIST,
   courses = EMPTY_LIST,
   sessions = EMPTY_LIST,
   skippedHolidays = EMPTY_LIST,
@@ -35,6 +44,8 @@ export default function ClassesPage({
   useEffect(() => setShowCompleted(false), [selectedMonth]);
   const [selectedId, setSelectedId] = useState(null);
   const now = useNow();
+  const catalog = useSubjectCatalog();
+  const [creating, setCreating] = useState(false);
 
   const items = useMemo(
     () => buildCourseItems(courses, sessions, skippedHolidays, now),
@@ -58,6 +69,19 @@ export default function ClassesPage({
 
   const selectedItem = items.find((item) => item.course.id === selectedId);
 
+  const source = selectedItem?.course;
+  const next = source && courses.find(c => c.previousCourseId === source.id);
+  const previous = source?.previousCourseId && courses.find(c => c.id === source.previousCourseId);
+  const plan = source && !next && planNextCourse(source, sessions, holidays, catalog, todayISO());
+
+  async function saveNext(values) {
+    if (!await onSaveCourse(values)) return;
+    closeDetails();
+    resetFilters();
+    onSelectMonth?.(values.startDate.slice(0,7));
+    notify("Đã tạo lớp " + getCourseTitle(values));
+  }
+
   const hasFilters = hasActiveFilters(filters);
 
   function changeFilter(name, value) {
@@ -74,6 +98,7 @@ export default function ClassesPage({
   }
 
   function closeDetails() {
+    setCreating(false);
     setSelectedId(null);
   }
 
@@ -126,9 +151,23 @@ export default function ClassesPage({
           {showCompleted ? "Ẩn lớp đã hoàn thành" : `Xem thêm ${hiddenCompleted.length} lớp đã hoàn thành trong tháng`}
         </button>
       </div>}
-      {selectedItem && (
+      {creating && plan ? (
+        <CourseModal
+          key={source.id + plan.finalDate}
+          plan={plan}
+          courses={courses}
+          holidays={holidays}
+          campuses={availableCampuses}
+          onClose={() => setCreating(false)}
+          onSave={saveNext}
+        />
+      ) : selectedItem && (
         <CourseDetailsModal
           item={selectedItem}
+          plan={plan}
+          previous={previous}
+          next={next}
+          onPromote={() => setCreating(true)}
           onClose={closeDetails}
           onEdit={editCourse}
           onDelete={deleteCourse}

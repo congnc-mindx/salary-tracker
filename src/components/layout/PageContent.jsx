@@ -40,6 +40,9 @@ export default function PageContent({
     case "classes":
       return (
         <ClassesPage
+          campuses={data.campuses}
+          holidays={data.holidays}
+          onSelectMonth={setSelectedMonth}
           selectedMonth={selectedMonth}
           courses={data.courses}
           sessions={summary.sessions}
@@ -88,6 +91,10 @@ export default function PageContent({
     case "holidays":
       return (
         <HolidaysPage
+          key={selectedMonth}
+          sessions={summary.sessions}
+          skipped={summary.skippedHolidays}
+          extras={summary.adjustedExtras}
           selectedMonth={selectedMonth}
           holidays={data.holidays}
           courses={data.courses}

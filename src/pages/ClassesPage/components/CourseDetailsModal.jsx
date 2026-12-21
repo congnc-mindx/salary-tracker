@@ -1,3 +1,4 @@
+import { getCourseTitle } from "../../../utils/courseDisplay";
 import { useSubjectCatalog } from "../../ReviewsPage/SubjectCatalogContext";
 import { subjectLabel } from "../../ReviewsPage/subjectCatalog";
 import { resolveCourseSubject } from "../../ReviewsPage/reviewsModel";
@@ -5,7 +6,7 @@ import { useState } from "react";
 import { todayISO } from "../../../utils/date";
 import { isFinalReviewAvailable } from "../../ReviewsPage/reviewsModel";
 import FinalReviewEditor from "../../ReviewsPage/components/FinalReviewEditor";
-import { Pencil, Trash2 } from "lucide-react";
+import { GraduationCap, ArrowRight, Pencil, Trash2 } from "lucide-react";
 
 import ModalShell from "../../../components/common/ModalShell";
 import CourseProgress from "./CourseProgress";
@@ -20,7 +21,7 @@ import {
 import { getNextSessionText, STATUS_LABELS } from "../classesModel";
 
 export default function CourseDetailsModal({
-  item,
+  item, plan, previous, next, onPromote,
   onClose,
   onEdit,
   onDelete,
@@ -60,6 +61,8 @@ export default function CourseDetailsModal({
       onClose={onClose}
     >
       <dl className="divide-y divide-slate-200 dark:divide-slate-800">
+        {previous && <DetailRow label="Lớp trước">{getCourseTitle(previous)}</DetailRow>}
+        {next && <DetailRow label="Lớp kế tiếp">{getCourseTitle(next)} · {formatDateVN(next.startDate)}</DetailRow>}
         <DetailRow label="Học phần">{subjectLabel(course.subject, catalog) || "Chưa chọn"}</DetailRow>
         <DetailRow label="Mã lớp">{course.code}</DetailRow>
 
@@ -90,6 +93,17 @@ export default function CourseDetailsModal({
         <CourseProgress item={item} />
       </div>
 
+      {plan && (
+        <button type="button" onClick={onPromote} aria-haspopup="dialog"
+          className="mt-5 flex w-full items-center gap-3 rounded-2xl bg-brand-600 p-4 text-left text-white hover:bg-brand-hover">
+          <GraduationCap className="shrink-0" size={22}/>
+          <span className="min-w-0 flex-1">
+            <span className="block font-bold">Lên cấp{plan.prefix ? " · " + plan.prefix : ""}</span>
+            <span className="block text-sm">Dự kiến khai giảng {formatDateVN(plan.startDate)}</span>
+          </span>
+          <ArrowRight size={18}/>
+        </button>
+      )}
       {isFinalReviewAvailable(course, sessions, todayISO()) && (
         <button
           type="button"

@@ -1,3 +1,5 @@
+import { checkProgression } from "../../pages/ClassesPage/progression";
+import { formatDateVN } from "../../utils/date";
 import { defaultTeachingTime, teachingTimeOptions, timeAfterCodeChange } from "../../utils/teachingTime";
 import CampusSelect from "../common/CampusSelect";
 import { useSubjectCatalog } from "../../pages/ReviewsPage/SubjectCatalogContext";
@@ -66,22 +68,23 @@ function isValidDate(value) {
 
 export default function CourseModal({
   course,
+  plan, courses = [], holidays = [],
   campuses = [],
   onClose,
   onSave,
 }) {
   const catalog = useSubjectCatalog();
-  const [code, setCode] = useState(course?.code || "");
-  const subject = inferCourseSubject(code,catalog) || (code===course?.code ? resolveCourseSubject(course,catalog) : "");
-  const [campus, setCampus] = useState(course?.campus || "");
-  const availableCampuses = mergeCampuses([course?.campus], campuses);
-  const [startDate, setStartDate] = useState(course?.startDate || todayISO());
+  const [code, setCode] = useState(course?.code || plan?.prefix || "");
+  const subject = inferCourseSubject(plan ? code.replace(/\(1:1\)/g,"") : code,catalog) || (code===course?.code ? resolveCourseSubject(course,catalog) : "");
+  const [campus, setCampus] = useState(course?.campus || plan?.source.campus || "");
+  const availableCampuses = mergeCampuses([course?.campus, plan?.source.campus], campuses);
+  const [startDate, setStartDate] = useState(course?.startDate || plan?.startDate || todayISO());
 
-  const [startTime, setStartTime] = useState(course?.startTime || defaultTeachingTime(startDate));
+  const [startTime, setStartTime] = useState(course?.startTime || plan?.startTime || defaultTeachingTime(startDate));
   const timeOptions = teachingTimeOptions(code, course && startDate === course.startDate && code === course.code ? course.startTime : "");
   function changeDate(value) {
     setStartDate(value);
-    setStartTime(defaultTeachingTime(value));
+    setStartTime(plan && getNativeWeekday(value) === getNativeWeekday(plan.finalDate) ? timeAfterCodeChange(code, startTime, value) : defaultTeachingTime(value));
   }
   function changeCode(value) {
     setCode(value);
@@ -128,6 +131,11 @@ export default function CourseModal({
       return;
     }
 
+    if (plan) {
+      const message = checkProgression(plan, {code:normalizedCode, campus:normalizedCampus, startDate}, courses, holidays);
+      if (message) return setError(message);
+    }
+
     if (startDate < minStartDate && !keepingOldDate) {
       setError("Ngày khai giảng chỉ được lùi tối đa 6 tháng.");
       return;
@@ -144,6 +152,7 @@ export default function CourseModal({
 
     onSave(
       {
+        ...(plan ? { previousCourseId: plan.source.id } : {}),
         code: normalizedCode,
         subject,
         campus: normalizedCampus,
@@ -158,28 +167,31 @@ export default function CourseModal({
 
   return (
     <ModalShell
-      title={course ? "Sửa lớp học" : "Thêm lớp học"}
-      description="Ngày khai giảng: tối đa 6 tháng về trước hoặc 1 tháng tới."
+      title={plan ? "Tạo lớp kế tiếp" : course ? "Sửa lớp học" : "Thêm lớp học"}
+      description={plan ? getCourseTitle(plan.source) + " · Buổi 14 ngày " + formatDateVN(plan.finalDate) : "Ngày khai giảng: tối đa 6 tháng về trước hoặc 1 tháng tới."}
       onClose={onClose}
     >
       <div className="space-y-4">
         {(
           <div className="rounded-2xl border border-brand-100 bg-brand-50 px-4 py-3 dark:border-brand-900 dark:bg-brand-950">
             <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-              Tiêu đề lớp
+              {plan ? "Lớp mới · 14 buổi" : "Tiêu đề lớp"}
             </p>
 
             <p className="mt-1 break-words text-lg font-black text-brand-700 dark:text-brand-300">
               {code.trim() && campus.trim() ? getCourseTitle({ code, campus }) : "Mã cơ sở · Mã lớp"}
             </p>
+            {plan && <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+              {startDate === plan.startDate ? (<>Nghỉ tuần {formatDateVN(plan.breakDate)} · Học từ {formatDateVN(plan.startDate)}</>) : "Đã chọn ngày khai giảng riêng"}
+            </p>}
           </div>
         )}
         <div className="grid gap-4 sm:grid-cols-2">
           <Field
-            label="Mã lớp"
+            label={plan ? "Mã lớp mới" : "Mã lớp"}
             value={code}
             onChange={changeCode}
-            placeholder="VD: SA55"
+            placeholder={plan ? "Nhập mã trung tâm cấp" : "VD: SA55"}
             required
           />
 
@@ -202,7 +214,7 @@ export default function CourseModal({
           label="Ngày khai giảng"
           value={startDate}
           onChange={changeDate}
-          min={keepingOldDate ? startDate : minStartDate}
+          min={keepingOldDate ? startDate : plan && plan.finalDate > minStartDate ? plan.finalDate : minStartDate}
           max={maxStartDate}
         />
 
@@ -234,7 +246,7 @@ export default function CourseModal({
           className="flex w-full items-center justify-center gap-2 rounded-2xl bg-brand-600 px-4 py-4 font-black text-white hover:bg-brand-hover transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
         >
           <Save size={18} />
-          Lưu lớp học
+          {plan ? "Tạo lớp kế tiếp" : "Lưu lớp học"}
         </button>
       </div>
     </ModalShell>
