@@ -8,6 +8,7 @@ const validPeriod = (period) => /^20\d\d-(0[1-9]|1[0-2])$/.test(period);
 /** Per-month salary for zWhisFlow. Must equal the Overview cards of the same month:
  * extras count in their payroll month (deferred pay included), and an imported payroll
  * replaces the schedule estimate. Confirmed sessions mean performed work, NOT cash received.
+ * payrollReceived tells zWhisFlow whether the month is real pay or still only an estimate.
  * payrollByMonth: { "2026-11": { gross, tax, net } } from usePayrollLedger.
  */
 export function buildSalaryExports({ sessions = [], extras = [], holidays = [], settings, payrollByMonth = {} }) {
@@ -44,6 +45,7 @@ export function buildSalaryExports({ sessions = [], extras = [], holidays = [], 
     const taxIncome = Math.min(expectedIncome, ROUND(payroll?.tax ?? expectedIncome * 0.1));
     return {
       period: row.period, expectedIncome, taxIncome,
+      payrollReceived: Boolean(payroll),
       netIncome: ROUND(payroll?.net ?? expectedIncome - taxIncome),
       confirmedWork: ROUND(row.confirmedWork), waitingWork: ROUND(row.waitingWork),
       classes: ROUND(row.classes), extras: ROUND(row.extras),

@@ -5,7 +5,7 @@ import { buildSalaryExports } from "../../services/salaryExport";
 import usePayrollLedger from "../../hooks/usePayrollLedger";
 
 const FIELDS = ["expectedIncome", "taxIncome", "netIncome", "confirmedWork", "waitingWork", "classes", "extras"];
-const changed = (a, b) => FIELDS.some((key) => Number(a?.[key] || 0) !== Number(b?.[key] || 0));
+const changed = (a, b) => FIELDS.some((key) => Number(a?.[key] || 0) !== Number(b?.[key] || 0)) || Boolean(a?.payrollReceived) !== Boolean(b?.payrollReceived);
 
 /** Publishes read-only per-month income projections for the other Firebase project.
  * Nothing is marked 'received' here. Runs when authenticated Salary Tracker is open.
@@ -37,15 +37,15 @@ export default function SalaryIncomePublisher({ userId, data, summary }) {
         const next = new Map(projection.map((item) => [item.period, item]));
         // Clear obsolete periods to prevent stale projections after deletion.
         for (const period of old.keys()) {
-          if (!next.has(period)) next.set(period, { period, expectedIncome: 0, taxIncome: 0, netIncome: 0, confirmedWork: 0, waitingWork: 0, classes: 0, extras: 0 });
+          if (!next.has(period)) next.set(period, { period, expectedIncome: 0, taxIncome: 0, netIncome: 0, payrollReceived: false, confirmedWork: 0, waitingWork: 0, classes: 0, extras: 0 });
         }
-        const dirty = [...next.values()].filter((item) => changed(old.get(item.period), item) || !old.has(item.period) || old.get(item.period).schemaVersion !== 2);
+        const dirty = [...next.values()].filter((item) => changed(old.get(item.period), item) || !old.has(item.period) || old.get(item.period).schemaVersion !== 3);
         for (let start = 0; start < dirty.length; start += 350) {
           if (cancelled) return;
           const batch = writeBatch(db);
           for (const value of dirty.slice(start, start + 350)) {
             batch.set(doc(db, "users", userId, "incomeExports", value.period), {
-              ...value, schemaVersion: 2, updatedAt: Date.now(),
+              ...value, schemaVersion: 3, updatedAt: Date.now(),
             });
           }
           await batch.commit();

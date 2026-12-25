@@ -33,3 +33,7 @@ test('part-hour pay is rounded once per month, not once per session',()=>{
  const rows=buildSalaryExports({settings:{...settings,makeUpRatio:0.333333},extras:[makeup('2026-12-01T10:00',1),makeup('2026-12-02T10:00',1),makeup('2026-12-03T10:00',1)]});
  assert.equal(month(rows,'2026-12').expectedIncome,300000);
 });
+test('a month is only real pay once its payroll exists',()=>{
+ const rows=buildSalaryExports({settings,sessions:[session('2026-11-05',1000000),session('2026-12-05',1000000)],payrollByMonth:{'2026-11':{gross:900000,tax:90000,net:810000}}});
+ assert.deepEqual(rows.map(row=>[row.period,row.payrollReceived]),[['2026-11',true],['2026-12',false]]);
+});
