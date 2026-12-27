@@ -41,6 +41,16 @@ export default function OverviewAgenda({ overview, holidays, courses, calendarPr
   const courseFor = item => courses.find(c => c.id === item.source?.courseId);
   function eventRow(item, showDate = false) {
     const course = courseFor(item);
+    const weeklyExtra = showDate && item.isExtra;
+    const campus = course?.campus || item.source?.campus;
+    const title = weeklyExtra ? extraTypeLabel(item.kind) : course ? getCourseTitle(course) : item.title;
+    const subtitle = [
+      showDate && formatDateVN(item.date),
+      !weeklyExtra && (item.kind === 'class'
+        ? `Buổi ${item.sessionNo}${course?.totalSessions ? `/${course.totalSessions}` : ''} · Lớp chính`
+        : extraTypeLabel(item.kind)),
+      campus,
+    ].filter(Boolean).join(' · ');
     const hours = item.isExtra ? getExtraHours(item.source) : 2;
     const start = eventStart(item);
     const endTime = new Date(start + hours * 3600000).toLocaleTimeString('vi-VN', { timeZone:'Asia/Ho_Chi_Minh', hour:'2-digit',minute:'2-digit' });
@@ -50,13 +60,9 @@ export default function OverviewAgenda({ overview, holidays, courses, calendarPr
       className="flex min-h-20 w-full items-center gap-3 rounded-lg py-4 text-left hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-brand-500 dark:hover:bg-slate-800">
       <TimeBadge primary={item.time || "Cả ngày"} secondary={endTime} />
       <span className="min-w-0 flex-1">
-        <span className="block break-words font-black">{course ? getCourseTitle(course) : item.title}</span>
-        <span className={`mt-1 block ${muted}`}>
-          {showDate && `${formatDateVN(item.date)} · `}
-          {item.kind === 'class' ? `Buổi ${item.sessionNo}${course?.totalSessions ? `/${course.totalSessions}` : ''} · Lớp chính` : extraTypeLabel(item.kind)}
-          {(course?.campus || item.source?.campus) && ` · ${course?.campus || item.source.campus}`}
-        </span>
-        {item.isExtra && <span className={`mt-1 block ${muted}`}>{money(item.amount)}</span>}
+        <span className="block break-words font-black">{title}</span>
+        <span className={`mt-1 block ${muted}`}>{subtitle}</span>
+        {item.isExtra && !weeklyExtra && <span className={`mt-1 block ${muted}`}>{money(item.amount)}</span>}
       </span>
       <span className="flex shrink-0 items-center gap-2">{showDate && !inactive ? <RelativeWeekBadge date={item.date}/> : <span className="max-w-24 rounded-lg bg-slate-100 px-2 py-1 text-xs font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">{status}</span>}<span aria-hidden="true">›</span></span>
     </button>;
