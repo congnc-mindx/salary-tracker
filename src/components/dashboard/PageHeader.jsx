@@ -2,7 +2,7 @@ import {claimNotificationVisit} from "../../utils/notificationVisit";
 import {subscribeMoneyVisibility, getMoneyHidden, toggleMoneyVisibility} from "../../utils/displayFormat";
 import RelativeWeekBadge from "../common/RelativeWeekBadge";
 import { useState, useEffect, useSyncExternalStore } from "react";
-import { CalendarCheck, Eye, EyeOff, Bell, LoaderCircle, LogOut, Moon, Plus, Sun } from "lucide-react";
+import { EllipsisVertical, CalendarCheck, Eye, EyeOff, Bell, LoaderCircle, LogOut, Moon, Plus, Sun } from "lucide-react";
 import MonthSwitcher from "../MonthSwitcher/MonthSwitcher";
 import ModalShell from "../common/ModalShell";
 import { currentMonthISO } from "../../utils/date";
@@ -58,6 +58,7 @@ export default function PageHeader({
     document.addEventListener('visibilitychange', checkVisit);
     return () => { window.removeEventListener('focus', checkVisit); document.removeEventListener('visibilitychange', checkVisit); };
   }, [userId, notifications.length]);
+  const [optionsOpen, setOptionsOpen] = useState(false);
   const [showLogout, setShowLogout] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
@@ -98,7 +99,8 @@ export default function PageHeader({
       <header className="mx-heading mb-5 flex flex-col justify-between gap-4 xl:flex-row xl:flex-wrap xl:items-center">
         <div className="min-w-0 xl:flex-1">
           <h1 className="text-2xl 2xl:text-3xl font-black text-slate-950 dark:text-slate-100">
-            {title}
+            <span className="phone-full">{title}</span>
+            <span className="phone-title">{({"Thống kê thu nhập":"Thống kê","Lớp học của tôi":"Lớp học"})[title] || title}</span>
           </h1>
 
           {subtitle && (
@@ -156,6 +158,7 @@ export default function PageHeader({
             )}
           </IconButton>
 
+          <div className="phone-wide-tools">
           <IconButton
             label={
               isDark ? "Chuyển sang chế độ sáng" : "Chuyển sang chế độ tối"
@@ -174,9 +177,27 @@ export default function PageHeader({
             </IconButton>
           )}
           </div>
+          <button className="phone-options" type="button" aria-haspopup="dialog" aria-expanded={optionsOpen}
+            aria-label="Giao diện và tài khoản" onClick={() => setOptionsOpen(true)}>
+            <EllipsisVertical size={21} />
+          </button>
+          </div>
         </div>
       </header>
 
+      {optionsOpen && (
+        <ModalShell title="Giao diện và tài khoản" onClose={() => setOptionsOpen(false)}>
+          <div className="phone-menu">
+            <button type="button" onClick={() => { toggleTheme(); setOptionsOpen(false); }}>
+              {isDark ? <Sun size={20}/> : <Moon size={20}/>}
+              {isDark ? "Chuyển sang chế độ sáng" : "Chuyển sang chế độ tối"}
+            </button>
+            {onSignOut && <button type="button" onClick={() => { setOptionsOpen(false); openLogout(); }}>
+              <LogOut size={20}/> Đăng xuất
+            </button>}
+          </div>
+        </ModalShell>
+      )}
       {showLogout && (
         <ModalShell
           title="Đăng xuất?"

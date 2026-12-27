@@ -1,5 +1,6 @@
 import "./responsive.css";
-import { useState } from "react";
+import "./phone.css";
+import { useEffect, useState } from "react";
 import { MoreHorizontal } from "lucide-react";
 import ModalShell from "../common/ModalShell";
 import clsx from "clsx";
@@ -8,12 +9,30 @@ import { navigationItems, mobileNavigationItems } from "../../config/navigation"
 
 export default function MobileTabs({ activeTab, setActiveTab }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [typing, setTyping] = useState(false);
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    function sync() {
+      const editing = document.activeElement?.matches("input,textarea,[contenteditable=true]");
+      setTyping(Boolean(editing && viewport.scale === 1 && window.innerHeight - viewport.height > 110));
+    }
+    viewport.addEventListener("resize", sync);
+    document.addEventListener("focusin", sync);
+    document.addEventListener("focusout", sync);
+    sync();
+    return () => {
+      viewport.removeEventListener("resize", sync);
+      document.removeEventListener("focusin", sync);
+      document.removeEventListener("focusout", sync);
+    };
+  }, []);
   const primaryItems = mobileNavigationItems;
   const moreItems = navigationItems.filter((item) => !primaryItems.some((primary) => primary.key === item.key));
   const moreActive = moreItems.some((item) => item.key === activeTab);
   return (
     <>
-    <nav
+    <nav data-typing={typing}
       aria-label="Điều hướng trên điện thoại"
       className="mx-dock fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-3 right-3 z-40 rounded-3xl bg-white p-2 shadow-2xl xl:hidden dark:bg-slate-900"
     >
@@ -53,7 +72,7 @@ export default function MobileTabs({ activeTab, setActiveTab }) {
       </div>
     </nav>
     {menuOpen && <ModalShell title="Teaching Hub" onClose={() => setMenuOpen(false)}>
-      <div className="grid gap-2">
+      <div className="phone-more grid gap-2">
         {moreItems.map((item) => {
           const Icon = item.icon;
           return <button key={item.key} data-page={item.key} type="button" aria-current={activeTab === item.key ? "page" : undefined}

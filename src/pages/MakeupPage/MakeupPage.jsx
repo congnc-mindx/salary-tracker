@@ -1,5 +1,5 @@
-import { getPayrollMonth } from "../../utils/payrollPeriod";
-import { useState } from "react";
+import { SlidersHorizontal, ChevronDown } from "lucide-react";
+import { useId, useState } from "react";
 
 import ExtraList from "../../components/ExtraList/ExtraList";
 import Field from "../../components/common/Field";
@@ -20,13 +20,13 @@ function normalize(value) {
 
 export default function MakeupPage({
   extras,
-  selectedMonth,
   settings,
   openAdd,
   onEdit,
-  onDeferPayment,
   updateExtraStatus,
 }) {
+  const filterId = useId();
+  const [expanded, setExpanded] = useState(false);
   const [search, setSearch] = useState("");
   const [type, setType] = useState("");
   const [campus, setCampus] = useState("");
@@ -34,7 +34,6 @@ export default function MakeupPage({
 
   const teaching = extras.filter(
     (item) =>
-      getPayrollMonth(item) === selectedMonth &&
       item.status !== "cancelled" &&
       teachingTypes.some((kind) => kind.value === item.type),
   );
@@ -88,6 +87,21 @@ export default function MakeupPage({
 
   const hasFilters = search.trim() || type || campus || status;
 
+  const types = [
+    { value: "", label: "Tất cả loại lịch" },
+    ...teachingTypes,
+    { value: "trial-online", label: "Trải nghiệm Online" },
+    { value: "trial-offline", label: "Trải nghiệm Offline" },
+  ];
+  const statuses = [
+    { value: "", label: "Tất cả trạng thái" },
+    { value: "planned", label: "Dự kiến" },
+    { value: "confirmed", label: "Đã dạy" },
+    { value: "leave", label: "Nghỉ cá nhân" },
+    { value: "covered", label: "Người khác dạy thay" },
+  ];
+  const count = [type, campus, status].filter(Boolean).length;
+
   function resetFilters() {
     setSearch("");
     setType("");
@@ -102,7 +116,6 @@ export default function MakeupPage({
       settings={settings}
       openAdd={openAdd}
       onEdit={onEdit}
-      onDeferPayment={onDeferPayment}
       updateExtraStatus={updateExtraStatus}
       showHeader={false}
       showType
@@ -112,8 +125,8 @@ export default function MakeupPage({
           : "Chưa có lịch phát sinh trong tháng này."
       }
       filters={
-        <div className="mb-4 rounded-3xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900">
-          <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="phone-filters mb-4 rounded-3xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900">
+          <div className="phone-filter-grid grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
             <Field
               label="Tìm kiếm"
               value={search}
@@ -121,16 +134,17 @@ export default function MakeupPage({
               placeholder="Mã lớp, cơ sở, ghi chú..."
             />
 
+            <button type="button" className="phone-toggle" aria-expanded={expanded} aria-controls={filterId}
+              onClick={() => setExpanded(value => !value)}>
+              <SlidersHorizontal size={17}/> Bộ lọc {count > 0 && <strong>{count}</strong>}
+              <ChevronDown size={15}/>
+            </button>
+            <div id={filterId} className="phone-fields" data-open={expanded}>
             <SelectField
               label="Loại lịch"
               value={type}
               onChange={setType}
-              options={[
-                { value: "", label: "Tất cả loại lịch" },
-                ...teachingTypes,
-                { value: "trial-online", label: "Trải nghiệm Online" },
-                { value: "trial-offline", label: "Trải nghiệm Offline" },
-              ]}
+              options={types}
             />
 
             <SelectField
@@ -144,23 +158,24 @@ export default function MakeupPage({
               label="Trạng thái"
               value={status}
               onChange={setStatus}
-              options={[
-                { value: "", label: "Tất cả trạng thái" },
-                { value: "planned", label: "Dự kiến" },
-                { value: "confirmed", label: "Đã dạy" },
-                { value: "leave", label: "Nghỉ cá nhân" },
-                { value: "covered", label: "Người khác dạy thay" },
-              ]}
+              options={statuses}
             />
+            </div>
           </div>
+          {!expanded && count > 0 && <div className="phone-tags">
+            {[[type, setType, types.find(t => t.value === type)?.label],
+              [campus, setCampus, campus],
+              [status, setStatus, statuses.find(t => t.value === status)?.label]
+            ].map(([key, clear, text], i) => key && <button key={i} type="button" aria-label={"Bỏ lọc " + text}
+              onClick={() => clear("")}>{text} <span aria-hidden="true">×</span></button>)}
+          </div>}
 
           <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
             <p
               role="status"
               className="text-sm text-slate-500 dark:text-slate-400"
             >
-              Hiển thị {filtered.length}/{teaching.length} lịch trong tháng đang
-              chọn.
+              {filtered.length}/{teaching.length} lịch<span className="phone-full"> trong tháng đang chọn</span>
             </p>
 
             {Boolean(hasFilters) && (

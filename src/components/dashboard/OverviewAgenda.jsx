@@ -57,9 +57,10 @@ export default function OverviewAgenda({ overview, holidays, courses, calendarPr
     const inactive = ['covered','leave'].includes(item.status);
     const status = inactive ? (item.status === 'covered' ? 'Dạy thay bởi GV khác' : 'Nghỉ') : now >= start + hours*3600000 ? 'Hoàn thành' : now >= start ? 'Đang diễn ra' : 'Sắp tới';
     return <button key={item.id} type="button" onClick={() => setSelectedDate(item.date)}
-      className="flex min-h-20 w-full items-center gap-3 rounded-lg py-4 text-left hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-brand-500 dark:hover:bg-slate-800">
+      data-state={inactive ? "inactive" : status === "Đang diễn ra" ? "live" : status === "Hoàn thành" ? "done" : "next"}
+      className="phone-event flex min-h-20 w-full items-center gap-3 rounded-lg py-4 text-left hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-brand-500 dark:hover:bg-slate-800">
       <TimeBadge primary={item.time || "Cả ngày"} secondary={endTime} />
-      <span className="min-w-0 flex-1">
+      <span className="phone-event-copy min-w-0 flex-1">
         <span className="block break-words font-black">{title}</span>
         <span className={`mt-1 block ${muted}`}>{subtitle}</span>
       </span>
