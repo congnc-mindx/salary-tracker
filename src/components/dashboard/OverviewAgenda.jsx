@@ -8,7 +8,6 @@ import { buildAgenda, eventStart, shiftDay } from './agendaModel';
 import { formatDateVN } from '../../utils/date';
 import { getCourseTitle } from '../../utils/courseDisplay';
 import { extraTypeLabel, getExtraHours } from '../../utils/extra';
-import { money } from '../../utils/displayFormat';
 import { isPersonalHoliday } from '../../utils/holidays';
 
 const panel = 'mx-agenda min-w-0 rounded-3xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900';
@@ -43,12 +42,13 @@ export default function OverviewAgenda({ overview, holidays, courses, calendarPr
     const course = courseFor(item);
     const weeklyExtra = showDate && item.isExtra;
     const campus = course?.campus || item.source?.campus;
-    const title = weeklyExtra ? extraTypeLabel(item.kind) : course ? getCourseTitle(course) : item.title;
+    const typeLabel = item.kind === 'class' ? '' : extraTypeLabel(item.kind);
+    const title = weeklyExtra ? typeLabel : course ? getCourseTitle(course) : item.title;
     const subtitle = [
       showDate && formatDateVN(item.date),
-      !weeklyExtra && (item.kind === 'class'
+      item.kind === 'class'
         ? `Buổi ${item.sessionNo}${course?.totalSessions ? `/${course.totalSessions}` : ''} · Lớp chính`
-        : extraTypeLabel(item.kind)),
+        : !title?.includes(typeLabel) && typeLabel,
       campus,
     ].filter(Boolean).join(' · ');
     const hours = item.isExtra ? getExtraHours(item.source) : 2;
@@ -62,7 +62,6 @@ export default function OverviewAgenda({ overview, holidays, courses, calendarPr
       <span className="min-w-0 flex-1">
         <span className="block break-words font-black">{title}</span>
         <span className={`mt-1 block ${muted}`}>{subtitle}</span>
-        {item.isExtra && !weeklyExtra && <span className={`mt-1 block ${muted}`}>{money(item.amount)}</span>}
       </span>
       <span className="flex shrink-0 items-center gap-2">{showDate && !inactive ? <RelativeWeekBadge date={item.date}/> : <span className="max-w-24 rounded-lg bg-slate-100 px-2 py-1 text-xs font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">{status}</span>}<span aria-hidden="true">›</span></span>
     </button>;
