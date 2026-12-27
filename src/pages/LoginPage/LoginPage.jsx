@@ -271,7 +271,7 @@ export default function LoginPage({ children }) {
 
             <div>
               <p className="text-xl font-extrabold">Teaching Hub</p>
-              <p className="text-sm text-brand-200">mindX</p>
+              
             </div>
           </div>
 

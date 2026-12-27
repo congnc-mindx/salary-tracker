@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 const edits=new Map();
 function update(file,pairs) {
   let s=readFileSync(file,"utf8");
+  if(file==="index.html") s=s.replace(/<title>mindx teaching hub<\/title>/i,"<title>Teaching Hub</title>");
   for (const [before,after] of pairs) {
     if(s.includes(after)) continue;
     if(!s.includes(before)) throw Error("Phiên bản khác dự kiến tại "+file+" — không tìm thấy "+before);
@@ -11,7 +12,7 @@ function update(file,pairs) {
   edits.set(file,s);
 }
 update("index.html",[
-  ["<title>MindX Salary Tracker</title>","<title>MindX Teaching Hub</title>"],
+  ["<title>MindX Salary Tracker</title>","<title>Teaching Hub</title>"],
   ["https://static.ybox.vn/2023/3/4/1678940810589-305440088_553437276467825_4636865912788955166_n.jpg","%BASE_URL%teaching-hub.svg"]
 ]);
 update("src/pages/LoginPage/LoginPage.jsx",[
@@ -22,6 +23,9 @@ update("src/pages/LoginPage/LoginPage.jsx",[
   ["<GraduationCap size={27} />",'<img width="34" height="34" alt="" src={import.meta.env.BASE_URL+"teaching-hub.svg"} />']
 ]);
 const login="src/pages/LoginPage/LoginPage.jsx";
+edits.set(login,edits.get(login)
+  .replace(/<(span|small|p|strong|div)\b[^>]*>\s*mindx\s*<\/\1>/gi,"")
+  .replace(/\bmindx\s+Teaching Hub\b/gi,"Teaching Hub"));
 if(!edits.get(login).includes("<GraduationCap")) edits.set(login,edits.get(login).replace(/^[ \t]*GraduationCap,\s*$/m,""));
 update("src/components/dashboard/DashboardLayout.jsx",[
   ['import Sidebar from "../layout/Sidebar";','import Sidebar from "../layout/Sidebar";\nimport HubView from "../layout/HubView";\nimport "../layout/hub.css";'],
@@ -41,4 +45,4 @@ update("src/pages/ClassesPage/components/CourseCard.jsx",[
   ["{item.title}\n        </span>",'{item.title.split("-").slice(1).join("-") || item.title}\n        </span>']
 ]);
 for(const [path,source] of edits) if(source!==readFileSync(path,"utf8"))writeFileSync(path,source);
-console.log("MindX Teaching Hub · Đã cập nhật giao diện");
+console.log("Teaching Hub · Đã cập nhật giao diện");
