@@ -50,6 +50,7 @@ export default function ImportPreview({
   return (
     <ModalShell
       title={`Đối soát · T${Number(month.slice(5))}/${month.slice(0,4)}`}
+      description="Bước 2 / 2 · Kiểm tra trước khi lưu. Bảng mới sẽ thay bản của tháng này."
       busy={busy}
       wide
       onClose={onClose}
@@ -64,13 +65,19 @@ export default function ImportPreview({
               {busy ? "Đang lưu…" : "Lưu và đối soát"}
             </Button>
             <Button variant="reviewSave" disabled={busy || !complete || !teacher || !picked.length || parsed.errors.length > 0} onClick={()=>onAnalyze({month,teacher,scope,rows:picked,aliases,complete,salaryOnly:true})}>
-              Cập nhật lương
+              Chỉ cập nhật lương
             </Button>
           </div>
         </div>
       }
     >
       <div className="space-y-5">
+        <div className="rd-preview">
+          <span><small>Dòng hợp lệ</small><b>{picked.length}</b></span>
+          <span><small>Cơ sở</small><b>{scope.length}</b></span>
+          <span><small>Cần sửa</small><b>{parsed.errors.length}</b></span>
+          <span><small>Tổng hợp lệ</small><b>{money(picked.reduce((sum,r)=>sum+r.total,0))}</b></span>
+        </div>
         {parsed.teachers.length > 1 && <p role="alert" className="text-sm text-red-500">Bảng chứa nhiều giáo viên. Hãy dán riêng bảng của bạn.</p>}
         {error && <p role="alert" className="text-sm text-red-500">{error}</p>}
         {parsed.errors.length > 0 && (
@@ -97,7 +104,7 @@ export default function ImportPreview({
         )}
         <section className="space-y-4">
           <h4 className="font-bold">
-            Kiểm tra mã cơ sở và lớp
+            Đối chiếu mã cơ sở và lớp
           </h4>
           <p className="my-2 text-xs text-slate-500 dark:text-slate-400">
             Dùng mã cơ sở đã thiết lập trong Cài đặt → Thu nhập. Tự chuẩn hóa nhãn C4K/ROB và hậu tố HB. Thay đổi tại đây chỉ áp dụng quy tắc đối soát.

@@ -1,3 +1,4 @@
+import "./responsive.css";
 import { useState } from "react";
 import { MoreHorizontal } from "lucide-react";
 import ModalShell from "../common/ModalShell";
@@ -55,7 +56,7 @@ export default function MobileTabs({ activeTab, setActiveTab }) {
       <div className="grid gap-2">
         {moreItems.map((item) => {
           const Icon = item.icon;
-          return <button key={item.key} type="button" aria-current={activeTab === item.key ? "page" : undefined}
+          return <button key={item.key} data-page={item.key} type="button" aria-current={activeTab === item.key ? "page" : undefined}
             onClick={() => { setActiveTab(item.key); setMenuOpen(false); }}
             className={clsx("flex min-h-12 items-center gap-3 rounded-xl px-4 py-3 text-left font-bold",
               activeTab === item.key ? "bg-brand-600 text-white" : "bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700")}>

@@ -6,7 +6,7 @@ import ModalShell from "../../../components/common/ModalShell";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Button from "../../../components/common/Button";
 import { money } from "../../../utils/displayFormat";
-import { getCampusCode, normalizeSearch } from "../../../utils/courseDisplay";
+import { getCampusCode } from "../../../utils/courseDisplay";
 import { parsePayroll } from "./parser";
 import { buildExpected } from "./expected";
 import {
@@ -25,7 +25,7 @@ import {
 import { validatePayrollDocument } from "./validation";
 import ImportPreview from "./ImportPreview";
 import RowDetails from "./RowDetails";
-import Results from "./Results";
+import Results, { Figures, Welcome } from "./Results";
 const box =
   "rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900";
 const emptyAliases = { revision: 0, campuses: {}, classes: {}, types: {} };
@@ -50,7 +50,6 @@ export default function ReconciliationPage({
     [aliases, setAliases] = useState(emptyAliases);
   const [filter, setFilter] = useState("review"),
     [matchMonth, setMatchMonth] = useState(selectedMonth),
-    [search, setSearch] = useState(""),
     [selected, setSelected] = useState(null),
     [error, setError] = useState(""),
     [message, setMessage] = useState(""),
@@ -107,7 +106,7 @@ export default function ReconciliationPage({
       setRun({...selectedRun, aliases});
     } else setRun(selectedRun);
     setDirty(Boolean(draft));
-    setSelected(null); setFilter("review"); setSearch(""); setMessage("");
+    setSelected(null); setFilter("review"); setMessage("");
   }, [selectedMonth, history, loading, userId]);
   useEffect(() => {
     if (!run || !userId) return;
@@ -128,13 +127,6 @@ export default function ReconciliationPage({
       : key === "review"
         ? item.group !== "matched" && item.decision?.status !== "resolved"
         : item.group === key && item.decision?.status !== "resolved";
-  const visible = items.filter(
-    (i) =>
-      matchesFilter(i, filter) &&
-      normalizeSearch(
-        `${i.source?.rawClass || ""} ${i.expected?.title || ""} ${i.source?.stt || ""} ${(i.source || i.expected).date}`,
-      ).includes(normalizeSearch(search)),
-  );
   const picked = items.find((i) => i.key === selected);
   function scopeExpected(all,r) { return scopePayrollExpected(all,r,history); }
   function change(fn) {
@@ -177,7 +169,7 @@ export default function ReconciliationPage({
     setRun(next);
     setDirty(true);
     setFilter("review");
-    setSearch("");
+
     setError("");
     setMessage("");
     await save(next).catch(()=>{});
@@ -267,17 +259,17 @@ export default function ReconciliationPage({
     <div hidden={!active} className="space-y-5">
 
 
-      {!run && !loading && <div className={box}><h2 className="font-black">Chưa có bảng đối soát tháng {selectedMonth.slice(5)}/{selectedMonth.slice(0,4)}</h2><p className="mt-2 text-sm text-slate-500">Chọn nút Đối soát trên header để dán bảng lương. Mỗi tháng giữ một bản; lưu bảng mới sẽ thay bản của tháng đó.</p></div>}
+      {!run && !loading && <Welcome month={selectedMonth}/>}
       {loading && <p role="status">Đang tải bảng đối soát…</p>}
       {busy && <div role="status" className="text-xs text-slate-500">Đang lưu…</div>}
       {dirty && run && !busy && <div role="status" className="flex items-center gap-3 text-sm text-amber-600"><span>Chưa lưu được thay đổi. Bản nháp vẫn được giữ.</span><Button onClick={() => save().catch(()=>{})}>Thử lưu lại</Button></div>}
-      {importOpen && !parsed && <ModalShell title="Dán bảng lương, kiểm tra chênh lệch" onClose={() => { if (!busy) setImportOpen(false); }} wide>
-      <section>
+      {importOpen && !parsed && <ModalShell title="Dán bảng lương" description="Bước 1 / 2 · Kiểm tra dữ liệu trước khi lưu" onClose={() => { if (!busy) setImportOpen(false); }} wide>
+      <section className="rd-import">
         {error && <p role="alert" className="mb-3 text-sm text-red-500">{error}</p>}
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-              Copy cả hàng tiêu đề và các dòng của trung tâm. Không cần sửa mã
+              Sao chép cả hàng tiêu đề và các dòng của trung tâm. Không cần sửa mã
               lớp hay xóa cột thừa.
             </p>
           </div>
@@ -299,6 +291,8 @@ export default function ReconciliationPage({
           className="mt-4 w-full rounded-xl border border-slate-300 bg-slate-50 p-3 font-mono text-xs leading-6 focus:outline-brand-500 dark:border-slate-700 dark:bg-slate-950"
         />
         <div className="mt-3 flex flex-wrap items-center justify-end gap-3">
+          <span className="mr-auto text-sm text-slate-500">{text.trim() ? text.trim().split(/\r?\n/).length + " dòng đã dán, gồm tiêu đề" : "Chưa có dữ liệu"}</span>
+          {text && <Button disabled={busy} onClick={()=>setText("")}>Xóa nội dung</Button>}
           <Button
             variant="primary"
             disabled={!text.trim() || busy}
@@ -311,7 +305,7 @@ export default function ReconciliationPage({
               }
             }}
           >
-            Đọc bảng
+            Kiểm tra bảng
           </Button>
 
         </div>
@@ -343,8 +337,7 @@ export default function ReconciliationPage({
 
             </div>
           </div>
-          <div className="mx-summary grid grid-cols-2 gap-3 xl:grid-cols-4">
-            {[
+          <Figures values={[
               ["Bảng trung tâm", money(run.settlement?.gross ?? totals.source)],
               ["Công sau tạm giữ", money(ledger?.gross ?? totals.source-held)],
               ["Tạm giữ", money(held)],
@@ -355,31 +348,11 @@ export default function ReconciliationPage({
                   : run.salaryOnly || run.settlement ? "Không đối chiếu" : "Chưa kết luận",
               ],
 
-            ].map(([label, value]) => (
-              <div key={label} className={box}>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  {label}
-                </p>
-                <p className="mt-2 break-words text-lg font-black">{value}</p>
-              </div>
-            ))}
-          </div>
+          ]}/>
           {run.settlement && !run.rows?.length && <p className="text-sm text-slate-500">Bản lương cũ chỉ lưu tổng tiền. Nhập lại bảng để xem từng dòng đối soát.</p>}
           {!run.salaryOnly && (!run.settlement || run.rows?.length > 0) && <>
-          <div className="flex flex-wrap gap-2" aria-label="Bộ lọc đối soát">
-            {Object.entries(GROUPS).filter(([key]) => key !== "matched" && (run.complete || key !== "missing")).map(([key,label]) => <button key={key} type="button" aria-pressed={filter === key} onClick={() => setFilter(key)} className={`min-h-10 rounded-xl border px-3 text-xs font-bold ${filter === key ? "border-brand-500 bg-brand-600 text-white" : key === "resolved" ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300" : key === "all" ? "border-slate-500/30 bg-slate-500/10" : "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300"}`}>
-              {label} · {items.filter(i => matchesFilter(i, key)).length}
-            </button>)}
-          </div>
-          <input
-            aria-label="Tìm dòng đối soát"
-            placeholder="Tìm lớp, STT hoặc ngày YYYY-MM-DD…"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 text-sm dark:border-slate-700 dark:bg-slate-900"
-          />
           {Object.keys(run.deferred||{}).length > 0 && <details className={box}><summary className="cursor-pointer text-sm font-bold">Chờ ghi công tháng khác · {Object.keys(run.deferred).length} buổi</summary>{Object.entries(run.deferred).map(([id,month])=><div key={id} className="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm"><span>{live.find(e=>e.id===id)?.title || id} · {live.find(e=>e.id===id)?.date} → {month}</span><Button disabled={busy} onClick={()=>change(r=>{const deferred={...r.deferred};delete deferred[id];return {...r,deferred};})}>Bỏ chuyển tháng</Button></div>)}</details>}
-          <Results busy={busy} items={visible} onSelect={key=>{setMatchMonth(selectedMonth);setSelected(key);}} />
+          <Results key={selectedMonth + ":" + run.createdAt} busy={busy} items={items} complete={run.complete} matchesFilter={matchesFilter} filter={filter} setFilter={setFilter} onSelect={key=>{setMatchMonth(selectedMonth);setSelected(key);}} />
           </>}
         </>
       )}
