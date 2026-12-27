@@ -1,0 +1,186 @@
+/* Teaching Hub. No remote fonts, image requests or persistent view state. */
+:root {
+  --hub-paper:#fff;--hub-bg:#f4f7fc;--hub-well:#eef3fa;--hub-line:#dce5f0;
+  --hub-ink:#12203a;--hub-secondary:#516582;--hub-accent:#2057c8;--hub-tint:#e7efff;
+  --hub-green:#00785c;--hub-orange:#aa5710;--hub-violet:#7043c4;
+  --hub-lift:0 4px 14px #162e5605,0 1px 2px #162e5606;
+}
+html.dark {
+  --hub-paper:#0f192e;--hub-bg:#050c1c;--hub-well:#17243b;--hub-line:#293954;
+  --hub-ink:#edf4ff;--hub-secondary:#a4b5cf;--hub-accent:#91bcff;--hub-tint:#172e59;
+  --hub-green:#56e4bd;--hub-orange:#ffca68;--hub-violet:#c6a7ff;--hub-lift:0 5px 22px #02061717;
+}
+.mx-app.mx-app {
+  background:radial-gradient(ellipse 72% 360px at 55% 0%,#468cff0a,transparent),var(--hub-bg);
+  color:var(--hub-ink);font-variant-numeric:tabular-nums;
+  --color-brand-50:#eff6ff;--color-brand-100:#dbeafe;--color-brand-200:#bfdbfe;--color-brand-300:#93c5fd;
+  --color-brand-400:#60a5fa;--color-brand-500:#3b82f6;--color-brand-600:#2563eb;
+  --color-brand-700:#1d4ed8;--color-brand-800:#1e40af;--color-brand-900:#1e3a8a;--color-brand-950:#172554;--color-brand-hover:#1d4ed8;
+}
+.mx-app *:focus-visible {outline-color:#468eff}
+.mx-app aside.hub-side {position:sticky;top:0;flex:none;align-self:flex-start;width:clamp(224px,16.8vw,265px);height:100dvh;overflow:auto;background:var(--hub-paper);border-right:1px solid var(--hub-line);padding:24px 14px;scrollbar-width:thin}
+.hub-brand,.hub-find,.hub-side nav button,.hub-search button,.hub-switch button {display:flex;align-items:center;gap:11px}
+.hub-brand {margin:0 5px 23px}
+.hub-brand img {border-radius:14px;box-shadow:0 4px 13px #266be22b}
+.hub-brand strong {display:block;font-size:18px;letter-spacing:-.045em;font-weight:790;white-space:nowrap}
+.hub-brand small {display:block;color:var(--hub-secondary);font-size:12px;font-weight:650}
+.hub-find,.hub-search input {width:100%;border-radius:12px;min-height:44px;background:var(--hub-bg);border:1px solid var(--hub-line);padding:0 12px;color:var(--hub-secondary);font-size:13px}
+.hub-find kbd {margin-left:auto;font:600 11px system-ui;background:var(--hub-paper);border:1px solid var(--hub-line);padding:2px 5px;border-radius:5px}
+.hub-side nav h2 {font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--hub-secondary);margin:24px 12px 8px;font-weight:750}
+.mx-app .hub-side nav button,.hub-search button {border-radius:12px;width:100%;min-height:46px;padding:10px 12px;line-height:1.35;margin-block:3px;text-align:left;font-weight:630;font-size:14px}
+.hub-side button:hover,.hub-search button:hover {background:var(--hub-well)}
+.hub-side nav button:not([aria-current]) svg {color:var(--hub-secondary)}
+.mx-app .hub-side nav button[aria-current] {background:linear-gradient(110deg,#2057cd,#2d72ef);color:#fff;box-shadow:0 4px 10px #275fdf24}
+.hub-search input {color:var(--hub-ink);font-size:16px;margin-bottom:10px}
+.hub-search [role=listbox] {max-height:48dvh;overflow:auto}
+.hub-search button[aria-selected=true],.hub-switch button[aria-pressed=true] {background:var(--hub-tint);color:var(--hub-accent)}
+.hub-search svg:last-child {margin-left:auto}
+.hub-switch {display:flex;width:max-content;margin:0 0 14px auto;gap:3px;padding:3px;background:var(--hub-paper);border:1px solid var(--hub-line);border-radius:13px}
+.hub-switch button {gap:7px;padding:7px 13px;font-size:13px;font-weight:670;border-radius:10px;color:var(--hub-secondary)}
+.hub-switch button[aria-pressed=false]:hover {background:var(--hub-well)}
+.mx-main .mx-heading {margin-bottom:20px}
+.mx-main .mx-heading h1 {font-size:clamp(23px,1.75vw,32px);color:var(--hub-ink);letter-spacing:-.04em}
+.mx-heading h1+p {color:var(--hub-secondary);font-weight:500}
+.mx-heading .mx-primary {background:linear-gradient(120deg,#255ad3,#2774fb);box-shadow:0 4px 12px #2259e421}
+.mx-main .mx-heading :is(.mx-controls,.mx-tools) button {box-shadow:none}
+@media(min-width:80rem) {
+  .mx-app .mx-main {padding:clamp(20px,1.85vw,36px)}
+  .mx-main .mx-heading {gap:16px}
+  .mx-heading>div:first-child {min-width:206px}
+  .mx-heading .mx-controls {gap:8px;max-width:100%}
+  .mx-heading .mx-controls>button {font-size:14px;padding:10px 15px}
+  .mx-heading .mx-tools button {width:44px;height:44px}
+  .mx-heading .mx-controls>[role=group]>button {width:44px;height:44px;padding:0;justify-content:center}
+  .mx-heading .mx-controls>[role=group] button {font-size:14px}
+  .mx-heading .mx-tools {gap:5px}
+}
+@media(max-height:770px){.mx-app aside.hub-side{padding-top:14px}.hub-brand{margin-bottom:13px}.hub-side nav h2{margin-top:15px}.mx-app .hub-side nav button{min-height:42px}}
+/* Shared surfaces, scoped to keep the reconciliation workspace independent. */
+.hub-view:not([data-screen=reconcile]) :is(section,article,div,button).border.bg-white:not(.mx-overlay *,[aria-pressed=true]),
+.mx-main .mx-metrics article:not(:first-of-type),.mx-main .mx-agenda {
+  background-color:var(--hub-paper);border-color:var(--hub-line);box-shadow:var(--hub-lift)
+}
+.hub-view:not([data-screen=reconcile]) :is(section,article,div).rounded-3xl.border {border-radius:18px}
+.mx-main :is(.mx-metrics,.mx-summary) article {position:relative;isolation:isolate;container-type:inline-size;overflow:hidden;border-radius:17px;--tone:var(--hub-accent)}
+.mx-main :is(.mx-metrics,.mx-summary) article:nth-of-type(2){--tone:var(--hub-green)}
+.mx-main :is(.mx-metrics,.mx-summary) article:nth-of-type(3){--tone:var(--hub-orange)}
+.mx-main :is(.mx-metrics,.mx-summary) article:nth-of-type(4){--tone:var(--hub-violet)}
+.mx-main :is(.mx-metrics,.mx-summary) article:after {
+  content:"";position:absolute;pointer-events:none;z-index:-1;width:148px;height:148px;right:-72px;top:-81px;
+  border:17px solid var(--tone);border-radius:50%;outline:1px solid var(--tone);outline-offset:9px;opacity:.095
+}
+.mx-main :is(.mx-metrics,.mx-summary) article:first-of-type {background:linear-gradient(118deg,#1644b0,#2972f1);border-color:transparent;color:white;--tone:white}
+.mx-main :is(.mx-metrics,.mx-summary) article:first-of-type p:not(.mx-amount) {color:#edf5ff}
+.mx-main .mx-metrics article>div>span {background:color-mix(in srgb,var(--tone) 13%,transparent);color:var(--tone);border-radius:10px}
+.mx-main .mx-metrics article>div>h2 {font-weight:660;font-size:13px}
+.mx-main :is(.mx-summary article>p:nth-child(2),.mx-amount) {font-size:clamp(15px,11.7cqi,27px);letter-spacing:-.035em;line-height:1.3;white-space:normal}
+.mx-main .mx-agenda {padding:18px}
+.mx-main .hub-agenda-title {display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:16px}
+.hub-agenda-title>span {color:var(--hub-accent);background:var(--hub-tint);font-size:12px;border-radius:8px;padding:4px 9px;line-height:1.4}
+.hub-agenda .mx-agenda>div:nth-child(3) {border-top:1px solid var(--hub-line);margin-top:14px}
+.hub-agenda .mx-agenda>div:last-child:has(button){border-top:1px solid var(--hub-line);padding-top:5px}
+.hub-agenda .mx-agenda>div:last-child:not(:has(button)) {display:none}
+.hub-agenda .mx-agenda button:has(.mx-time) {border-radius:0;min-height:74px;padding-block:12px}
+.hub-agenda .mx-time {background:var(--hub-tint);color:var(--hub-accent);width:62px;min-height:58px;border-radius:13px;padding:8px 4px}
+.hub-agenda .mx-agenda button:hover {background:var(--hub-well)}
+.hub-agenda .mx-agenda>div:nth-child(3)>p:only-child {background:var(--hub-bg);border-radius:12px;padding:18px;margin-top:14px;text-align:center}
+.mx-main .mx-tabs,[aria-label="Lọc ngày nghỉ"] {background:var(--hub-paper);border-color:var(--hub-line);padding:5px;box-shadow:var(--hub-lift)}
+.mx-main .mx-tabs button[aria-pressed=true],[aria-label="Lọc ngày nghỉ"] button[aria-pressed=true] {background:var(--hub-tint);color:var(--hub-accent);box-shadow:none}
+.mx-main .mx-tabs button[aria-pressed=true] span {color:inherit}
+.mx-main .mx-tabs button[aria-pressed=true] span+span {opacity:.92}
+.hub-view[data-screen=holidays] article>div:first-child {background:var(--hub-well)}
+.hub-view[data-screen=holidays] article button:hover {background:var(--hub-well)}
+.hub-view[data-screen=reviews] article:has(h3) {height:auto;min-height:260px;gap:3px}
+.hub-view[data-screen=reviews] .grid:has(>article h3) {grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+.hub-view[data-screen=reviews] article>div:last-child:has(button) {margin-top:12px}
+.hub-view[data-screen=settings] section:has(>header>div>h2) {padding:19px}
+.hub-view[data-screen=settings] section>header:has(h2) {padding-bottom:13px;border-bottom:1px solid var(--hub-line)}
+.hub-view[data-screen=settings] header h2 {font-size:16px}
+.hub-view[data-screen=calendar] [aria-current=date]:not([aria-pressed=true]) {color:var(--hub-accent);background:var(--hub-tint);font-weight:800}
+.hub-view[data-screen=calendar] [aria-pressed=true] {box-shadow:0 4px 10px #266be229}
+.hub-view[data-screen=salary] [aria-label="Thu nhập từng tháng"] button[aria-pressed=true] {background:var(--hub-tint);color:var(--hub-accent)}
+/* List and grid use the same records so edits, selections and filters survive a switch. */
+.hub-view:is([data-screen=makeup],[data-screen=classes]) .grid:has(>button[aria-haspopup=dialog] .mx-time) {
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:13px
+}
+.hub-view:is([data-screen=makeup],[data-screen=classes]) button[aria-haspopup=dialog]:has(.mx-time) {padding:16px;border-radius:17px;width:100%;text-align:left}
+.hub-view:is([data-screen=makeup],[data-screen=classes]) button[aria-haspopup=dialog] .mx-time {width:62px;min-height:62px;font-size:13px;border-radius:14px;padding:8px 3px}
+.hub-view[data-screen=classes] button[aria-haspopup=dialog]>.flex:has(.mx-time) {height:100%;gap:13px}
+.hub-view[data-screen=classes] .mx-time+div {display:flex;flex-direction:column}
+.hub-view[data-screen=classes] .mx-time+div>div:first-child {margin-bottom:6px}
+.hub-view[data-screen=classes] .mx-time+div>p {margin-bottom:7px;line-height:1.45}
+.hub-view[data-screen=makeup] .mx-time+div>p:nth-of-type(3) {margin-bottom:12px;overflow-wrap:anywhere}
+.hub-view[data-screen=makeup] .mx-time+div>div:last-child {margin-top:auto}
+.hub-view[data-view=list]:is([data-screen=classes],[data-screen=makeup]) .grid:has(>button[aria-haspopup=dialog] .mx-time) {grid-template-columns:minmax(0,1fr);gap:7px}
+.hub-view[data-view=list] button[aria-haspopup=dialog]:has(.mx-time) {padding:11px 14px}
+.hub-view[data-view=list] button[aria-haspopup=dialog] .mx-time {min-height:46px;align-self:center;padding-block:5px}
+@media(min-width:60rem) {
+  .hub-view[data-view=list] button[aria-haspopup=dialog]>div:has(>.mx-time) {align-items:center}
+  .hub-view[data-view=list] button .mx-time+div {
+    display:grid;align-items:center;align-self:center;gap:14px;
+    grid-template-columns:1.1fr 1.4fr 1fr 1.55fr
+  }
+  .hub-view[data-view=list] button .mx-time+div>:is(p,div):nth-child(n) {margin:0;min-width:0}
+  .hub-view[data-screen=makeup][data-view=list] button .mx-time+div>div:last-child {border:0;padding:0;justify-content:space-between}
+}
+@media(max-width:59.99rem) {
+  .hub-view[data-view=list] button .mx-time+div>p {font-size:12px;line-height:1.4;margin-block:3px}
+  .hub-view[data-view=list] button[aria-haspopup=dialog] .mx-time {width:53px}
+}
+.hub-view[data-screen=makeup] .rounded-3xl:has(input) {padding:16px}
+.hub-view:is([data-screen=makeup],[data-screen=classes],[data-screen=reviews]) :is(input[type=text],input:not([type]),input[type=search]) {border-color:var(--hub-line);background:var(--hub-bg);border-radius:12px}
+.mx-overlay>section[role=dialog] {background-color:var(--hub-paper);outline:1px solid var(--hub-line);box-shadow:0 24px 90px #02061750}
+.mx-overlay>section[role=dialog]>footer {border-color:var(--hub-line);background:var(--hub-paper)}
+.mx-overlay>section[role=dialog]>header>button {background:var(--hub-well)}
+.mx-overlay>section[role=dialog]>header h3 {font-size:clamp(19px,2vw,24px);letter-spacing:-.025em}
+.mx-overlay .mx-body :is(input,textarea,select):focus-visible {outline:2px solid #478aff;outline-offset:1px}
+[data-theme=login] section:first-child {isolation:isolate}
+[data-theme=login] section:first-child:before {position:absolute;inset:0;content:"";pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 0 100%,#ffffff1a,transparent 65%),linear-gradient(135deg,#102d72,#1f56c6 65%,#2572ed)}
+[data-theme=login] section:first-child :is(.text-brand-100,.text-brand-200){color:#d9eaff}
+@media(max-width:79.99rem) {
+  .hub-view[data-screen=overview] .hub-agenda>div:nth-child(2) {grid-template-columns:repeat(auto-fit,minmax(min(100%,345px),1fr));gap:14px}
+  .mx-app .mx-dock {background-color:var(--hub-paper);border-top-color:var(--hub-line)}
+  .hub-switch button {min-height:44px}
+}
+@media(max-width:47.99rem) {
+  .mx-app .mx-main .mx-heading h1 {font-size:clamp(17px,5vw,22px);line-height:1.22}
+  .mx-app .mx-main .mx-heading {margin-bottom:15px}
+  .mx-main .hub-switch {margin:0 0 12px;width:100%}
+  .hub-switch button {flex:1;justify-content:center}
+  .mx-main .hub-agenda>div.grid {gap:12px}
+  .mx-main .hub-agenda .mx-agenda {padding:14px}
+  .mx-main .hub-agenda {display:grid;gap:12px}
+  .mx-main .hub-agenda>div {margin:0}
+  .mx-main .mx-metrics article>div>h2 {font-size:12px}
+  .mx-main .mx-metrics article>div>span {width:26px;height:26px}
+  .mx-main .mx-metrics article>div>span svg {width:15px}
+  .mx-main :is(.mx-metrics,.mx-summary) article:after {width:94px;height:94px;top:-50px;right:-50px;border-width:10px}
+  .hub-view[data-screen=makeup] .rounded-3xl:has(input)>.grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .hub-view[data-screen=makeup] .rounded-3xl:has(input)>.grid>* {min-width:0}
+  .hub-view[data-screen=makeup] .rounded-3xl:has(input)>.grid>*:first-child,
+  .hub-view[data-screen=makeup] .rounded-3xl:has(input)>.grid>*:last-child {grid-column:1/-1}
+  .hub-view[data-screen=makeup] .rounded-3xl:has(input)>.grid button {min-height:46px;padding-inline:10px;font-size:14px}
+  .hub-view[data-screen=settings] section:has(>header>div>h2){padding:14px}
+  .hub-view[data-screen=reviews] article>div:last-child button {min-height:44px;padding-inline:10px;font-size:13px}
+  .hub-view[data-screen=holidays] article>div:first-child {gap:7px;padding-inline:12px}
+  .hub-view[data-screen=holidays] article>div:first-child h3 {flex-wrap:wrap}
+  .mx-main .mx-tabs[aria-label="Nội dung nhận xét"] {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .mx-main .mx-tabs[aria-label="Nội dung nhận xét"] button {font-size:12px}
+  [data-theme=login] section:first-child {padding:19px}
+}
+@media(max-width:23rem){
+  .mx-main .mx-tabs[aria-label="Nội dung nhận xét"] {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hub-view[data-screen=makeup] .rounded-3xl:has(input)>.grid {grid-template-columns:minmax(0,1fr)}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+  .hub-side nav button,.hub-view button[aria-haspopup=dialog]:has(.mx-time),.hub-switch button {transition:background-color .16s,border-color .16s,box-shadow .18s}
+  .mx-app .hub-view button[aria-haspopup=dialog]:has(.mx-time):hover {border-color:var(--hub-accent);box-shadow:0 6px 20px #2864c314}
+  .mx-main :is(.mx-metrics,.mx-summary) article:after {transition:transform .35s ease}
+  .mx-main :is(.mx-metrics,.mx-summary) article:hover:after {transform:perspective(280px) rotateY(-22deg) scale(1.14)}
+}
+@media(max-width:47.99rem){
+  .mx-app .hub-view[data-view=list] button[aria-haspopup=dialog]:has(.mx-time) {padding:10px 12px}
+  .mx-app .hub-view[data-view=list] button[aria-haspopup=dialog] .mx-time {width:50px;min-height:46px}
+  .mx-app .hub-view[data-view=list] button[aria-haspopup=dialog] .mx-time+div>p {margin-block:3px}
+  .mx-main .hub-view[data-screen=reviews] article h3 {font-size:16px}
+}

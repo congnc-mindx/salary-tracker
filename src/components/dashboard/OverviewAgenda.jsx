@@ -17,7 +17,7 @@ const link = 'min-h-11 rounded-lg px-2 py-2 text-left text-sm font-bold text-bra
 
 function LimitedPanel({ title, description, items, limit, renderItem, empty, onExpand, children }) {
   return <section className={`${panel} flex flex-col`}>
-    <h3 className="text-lg font-black">{title}</h3>
+    <h3 className="hub-agenda-title text-lg font-black">{title}<span aria-label={items.length + " mục"}>{items.length}</span></h3>
     <p className={`mt-1 ${muted}`}>{description}</p>
     <div className="mt-4 divide-y divide-slate-200 dark:divide-slate-700">
       {items.slice(0,limit).map(renderItem)}
@@ -87,7 +87,7 @@ export default function OverviewAgenda({ overview, holidays, courses, calendarPr
     return <LimitedPanel key={key} {...b} limit={limit} renderItem={b.render} empty={empty} onExpand={() => setExpanded(key)}>{children}</LimitedPanel>;
   }
   const details = expanded && blocks[expanded];
-  return <div className="space-y-5">
+  return <div className="hub-agenda space-y-5">
     <div className="grid items-stretch gap-4 md:grid-cols-2">
       {block('day',4,'Không có ca dạy trong ngày này.',<>
         <button type="button" className={link} onClick={() => onOpenCalendar(agenda.target)}>Mở lịch dạy tháng {Number(agenda.target.slice(5,7))} →</button>

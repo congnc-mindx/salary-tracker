@@ -2,6 +2,8 @@ import { useLayoutEffect } from "react";
 import useTheme from "../../hooks/useTheme";
 
 import Sidebar from "../layout/Sidebar";
+import HubView from "../layout/HubView";
+import "../layout/hub.css";
 import MobileTabs from "../layout/MobileTabs";
 
 import PageHeader from "./PageHeader";
@@ -10,9 +12,9 @@ import TopCards from "./TopCards";
 const pageConfig = {
   overview: {
     title: "Tổng quan",
-    subtitle: "Theo dõi lịch dạy và thu nhập dự kiến",
+    subtitle: "Lịch dạy, các mốc cần nhớ và thu nhập trong tháng",
     showMonth: true,
-    actionLabel: "Book lịch",
+    actionLabel: "Đặt lịch",
     actionKey: "openTeaching",
   },
 
@@ -28,7 +30,7 @@ const pageConfig = {
     title: "Lịch phát sinh",
     subtitle: "Quản lý lịch dạy bù, dạy thay, trải nghiệm và giám khảo",
     showMonth: true,
-    actionLabel: "Book lịch",
+    actionLabel: "Đặt lịch",
     actionKey: "openTeaching",
   },
 
@@ -40,7 +42,7 @@ const pageConfig = {
     actionKey: "openHoliday",
   },
 
-  calendar: {title: "Lịch dạy", subtitle: "Theo dõi và điều chỉnh lịch giảng dạy", showMonth: true, actionLabel: "Book lịch", actionKey: "openTeaching"},
+  calendar: {title: "Lịch dạy", subtitle: "Theo dõi và điều chỉnh lịch giảng dạy", showMonth: true, actionLabel: "Đặt lịch", actionKey: "openTeaching"},
   reconcile: {title: "Đối soát bảng lương", subtitle: "Kiểm tra bảng lương theo từng tháng", showMonth: true, actionLabel: "Đối soát"},
   salary: {
     title: "Thống kê thu nhập",
@@ -120,7 +122,7 @@ export default function DashboardLayout({
             </div>
           )}
 
-          <div className="min-w-0">{children}</div>
+          <HubView page={activeTab}>{children}</HubView>
         </main>
       </div>
 

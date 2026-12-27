@@ -15,7 +15,7 @@ import {
   CalendarDays,
   Eye,
   EyeOff,
-  GraduationCap,
+
   LoaderCircle,
   LockKeyhole,
   Mail,
@@ -266,18 +266,18 @@ export default function LoginPage({ children }) {
         >
           <div className="flex items-center gap-3">
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/20 bg-white/10">
-              <GraduationCap size={27} />
+              <img width="34" height="34" alt="" src={import.meta.env.BASE_URL+"teaching-hub.svg"} />
             </div>
 
             <div>
-              <p className="text-xl font-extrabold">Thu nhập</p>
+              <p className="text-xl font-extrabold">Teaching Hub</p>
               <p className="text-sm text-brand-200">mindX</p>
             </div>
           </div>
 
           <div className="relative z-10 my-auto hidden py-14 md:block">
             <p className="mb-6 text-xs font-semibold tracking-widest text-brand-200">
-              GỌN LỊCH DẠY · RÕ THU NHẬP
+              KHÔNG GIAN GIẢNG DẠY
             </p>
 
             <h1 className="text-4xl font-extrabold leading-tight tracking-tight lg:text-5xl">
@@ -289,7 +289,7 @@ export default function LoginPage({ children }) {
             </h1>
 
             <p className="mt-6 text-sm leading-7 text-brand-100">
-              Theo dõi lịch dạy và quản lý thu nhập
+              Quản lý lớp, soạn nhận xét và theo dõi thu nhập
               <br />
               trong không gian của riêng bạn.
             </p>
@@ -333,7 +333,7 @@ export default function LoginPage({ children }) {
             </h2>
 
             <p className="mt-3 text-sm leading-6 text-slate-500">
-              Tiếp tục theo dõi lịch dạy và thu nhập của bạn.
+              Mở Teaching Hub để tiếp tục công việc giảng dạy.
             </p>
 
             <form

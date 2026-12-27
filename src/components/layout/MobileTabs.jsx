@@ -52,7 +52,7 @@ export default function MobileTabs({ activeTab, setActiveTab }) {
         </button>
       </div>
     </nav>
-    {menuOpen && <ModalShell title="Thêm trang" onClose={() => setMenuOpen(false)}>
+    {menuOpen && <ModalShell title="Teaching Hub" onClose={() => setMenuOpen(false)}>
       <div className="grid gap-2">
         {moreItems.map((item) => {
           const Icon = item.icon;
