@@ -1,3 +1,4 @@
+import { getPayrollMonth } from "../../utils/payrollPeriod";
 import { SlidersHorizontal, ChevronDown } from "lucide-react";
 import { useId, useState } from "react";
 
@@ -19,12 +20,15 @@ function normalize(value) {
 }
 
 export default function MakeupPage({
-  extras,
+  extras = [],
+  selectedMonth,
+  onDeferPayment,
   settings,
   openAdd,
   onEdit,
   updateExtraStatus,
 }) {
+  const [periodBasis, setPeriodBasis] = useState("teaching");
   const filterId = useId();
   const [expanded, setExpanded] = useState(false);
   const [search, setSearch] = useState("");
@@ -34,6 +38,7 @@ export default function MakeupPage({
 
   const teaching = extras.filter(
     (item) =>
+      (periodBasis === "payroll" ? getPayrollMonth(item) : item.datetime?.slice(0, 7)) === selectedMonth &&
       item.status !== "cancelled" &&
       teachingTypes.some((kind) => kind.value === item.type),
   );
@@ -113,6 +118,7 @@ export default function MakeupPage({
     <ExtraList
       title="Lịch phát sinh"
       extras={filtered}
+      onDeferPayment={onDeferPayment}
       settings={settings}
       openAdd={openAdd}
       onEdit={onEdit}
@@ -126,6 +132,18 @@ export default function MakeupPage({
       }
       filters={
         <div className="phone-filters mb-4 rounded-3xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900">
+          <div role="group" aria-label="Xem lịch theo"
+            className="mb-3 flex w-full rounded-xl border border-slate-200 bg-slate-100 p-1 sm:w-fit dark:border-slate-700 dark:bg-slate-950">
+            {[["teaching", "Ngày dạy"], ["payroll", "Tháng ghi công"]].map(([key, label]) => (
+              <button key={key} type="button" aria-pressed={periodBasis === key}
+                onClick={() => setPeriodBasis(key)}
+                className={`min-h-11 flex-1 whitespace-nowrap rounded-lg px-2 text-sm font-bold sm:flex-auto sm:px-4 ${periodBasis === key
+                  ? "bg-brand-600 text-white shadow-sm"
+                  : "text-slate-600 hover:bg-slate-200 dark:text-slate-300 dark:hover:bg-slate-800"}`}>
+                {label}
+              </button>
+            ))}
+          </div>
           <div className="phone-filter-grid grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
             <Field
               label="Tìm kiếm"
@@ -175,7 +193,7 @@ export default function MakeupPage({
               role="status"
               className="text-sm text-slate-500 dark:text-slate-400"
             >
-              {filtered.length}/{teaching.length} lịch<span className="phone-full"> trong tháng đang chọn</span>
+              {filtered.length}/{teaching.length} lịch · {selectedMonth?.split("-").reverse().join("/")}
             </p>
 
             {Boolean(hasFilters) && (
